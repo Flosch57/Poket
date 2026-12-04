@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Binder">
 <meta name="theme-color" content="#181c26">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADT0lEQVR42u3dP07bYBjA4SRirCIWTsDCUHWpxNI19+AO5QK5QHuH3iNrxywVt2BBUQ7AULVCkWOC/b3fH/v5bUAcovjRZ0dgv8vbu/uF1NXKWyA4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JD+deUt+Nvh5fntl+vrG++JlaNDRud34CCDDzguEzBzHysyxj8GDvm0kqL99jhgq6/bTz0/fdwcBjznj906w5v46/Om+I58eNolf85l2guph7Ho9zGMxSU+Ljxk9HysrYFFHJG6DisjbSVcclpZMEJf0qq2XXvyJEl2bZwPJ6RqY9lI/sLgEByCQ3AIDsEhOASH4BAcgkOCQ3AIDsEhOASH4BAcgkNwSHAIDsGh2nH0Xwk97EmSXAmd53JqOGJ9dG4+cteSUdFhZbCPng0H72AyxhRyf44kxxe72Qmp4BAcgkNwCA4JDsEhOASH4BAcaihjvMr07eeXcz/6/f0PHEy885jiSkJwRIy/iBjTUaGMk8eX9XFVA4v/23b6GHO//f32WIOPj7I42bAUkbpOSCPGG0SM6cgjI+EzlMcRMf4iYkxHWzIK+vBRtgEZpXzA0YaMIj7gaEZGfh9wCI5JLBuZFw84BIfgmPwxJedvgUNwCA7BITgEh+AQHPMuz39t5fktcAgOwTGHI0u2/zeGQ3BMZfHIeZkCHC35yHwBCxzN+Mh/aRMcbfgoctFbShwREw4iJjE052Mil0NGTDiImMSQ38ewHTx4w0oPKxETDiImMdS/hEzzFgwREw6q2s3jfbh5ixb1C/BpRXAIDsEhOASH4BAcgkNwSHAIDsGh2EL+Khsx4SBiEoOyrhz77XHwjcbPbfi4OQy+q3rEnfbhKFPEHez5qAJHxISDiEkMckIqOASH4BAcgkNwCA7BIcEhOASH4BAcgkNwCA7BITgEhwSH4BAcgkNwtNfD027yLywljojxFxFjOpAts3JEjL+IGNMxycUj+etJf1iJGH8RMaYj1f6ohEjEy1je3t3P9rzh8PJ8ycPW1zdOSCU4PrIkzHbZsHK8s+/nLAOOPgEzlwHHWQdkLMx4o8HKITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIf0pldXPATE7ThWmgAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Binderplaner</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23232836'/%3E%3Crect x='30' y='8' width='4' height='48' rx='2' fill='%23151821'/%3E%3Cg fill='%23f0a82a'%3E%3Crect x='9' y='10' width='8' height='11' rx='1.5'/%3E%3Crect x='19' y='10' width='8' height='11' rx='1.5' opacity='.55'/%3E%3Crect x='9' y='26.5' width='8' height='11' rx='1.5' opacity='.55'/%3E%3Crect x='19' y='26.5' width='8' height='11' rx='1.5'/%3E%3Crect x='9' y='43' width='8' height='11' rx='1.5'/%3E%3Crect x='19' y='43' width='8' height='11' rx='1.5' opacity='.55'/%3E%3Crect x='37' y='10' width='18' height='44' rx='2' fill='%23c4547a'/%3E%3Ccircle cx='46' cy='32' r='6' fill='%23ffe2a8'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,6 +164,16 @@ body.mode-masters header .bonly{display:none!important}
 .target{font-size:12.5px;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--sel) 12%,transparent);color:var(--ink)}
 .target b{color:var(--sel)}
 body{touch-action:manipulation}
+html,body{overscroll-behavior-y:none}
+@media (display-mode:standalone){ button,.res,.slot,.mc,#mnav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} }
+#installBar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;font-size:13.5px}
+#installBar img{width:40px;height:40px;border-radius:9px;flex:none}
+#installBar div{flex:1;min-width:0}
+#installBar b{display:block;font-size:14px}
+#installBar .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+@media (min-width:701px){ #installBar{left:auto;width:360px;bottom:20px} }
+#offlineDot{display:none;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:2px 8px}
+body.offline #offlineDot{display:inline-flex}
 @media (pointer:coarse){
   input,select,textarea{font-size:16px!important}
   .acts button{width:30px;height:30px;line-height:30px;font-size:14px}
@@ -177,7 +188,7 @@ body{touch-action:manipulation}
   #menuBtn{display:inline-flex}
   #binderName{order:5;width:100%;flex:1 1 100%}
   header .hctl{display:none!important}
-  header.open .hctl{display:flex!important}
+  header.open .hctl:not([hidden]){display:flex!important}
   body.mode-masters header.open .bonly{display:none!important}
   #mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   #mnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:3px 0}
@@ -200,47 +211,168 @@ body{touch-action:manipulation}
 #mastersView{display:grid;grid-template-columns:300px 1fr;min-height:0}
 .ms-side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .ms-list{display:flex;flex-direction:column;gap:6px}
-.ms-item{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--panel);text-align:left}
+.ms-item{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:8px;background:var(--panel);text-align:left;transition:transform .15s,border-color .15s}
+.ms-item:hover{transform:translateX(2px)}
 .ms-item[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.ms-item img{width:44px;height:28px;object-fit:contain}
 .ms-item b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-item small{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
-.pbar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
-.pbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
-.pbar.big{height:9px}
+.ms-item .langs{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap}
+.mini-ring{width:46px;height:46px;transform:rotate(-90deg)}
+.mini-ring circle{fill:none;stroke-width:5}
+.mini-ring .bg{stroke:var(--line)}
+.mini-ring .fg{stroke:var(--accent);stroke-linecap:round}
+.lg{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:17px;padding:0 5px;border-radius:5px;font:700 10px/1 var(--f-mono);color:#fff;letter-spacing:.02em;flex:none}
+.lg-de{background:#c47a08}.lg-en{background:#2f6fed}.lg-fr{background:#3f5bd6}.lg-it{background:#1f9d61}.lg-es{background:#c2412d}.lg-pt{background:#0f8a7a}
+.lg-ja{background:#d0334f}.lg-ko{background:#4b5fc9}.lg-zh-tw{background:#b4232f}.lg-zh-cn{background:#8f1d3a}.lg-x{background:#5d667d}
 .ms-main{overflow:auto;min-width:0;padding:18px max(16px,env(safe-area-inset-right,0px)) 30px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
-.ms-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.ms-head img.logo{height:56px;max-width:160px;object-fit:contain}
-.ms-head h2{margin:0;font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
-.ms-head .meta{color:var(--muted);font-size:12.5px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px 22px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),var(--panel) 55%);border:1px solid var(--line);border-radius:18px;padding:18px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05}
+.ring .val b{font:800 30px var(--f-display);font-variant-numeric:tabular-nums}
+.ring .val small{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hero h2{margin:0;font:800 clamp(22px,3.2vw,30px)/1.05 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.hero .meta{color:var(--muted);font-size:12.5px;margin-top:4px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.src{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:150px;flex:1 1 150px;max-width:260px}
+.src img{height:22px;max-width:60px;object-fit:contain}
+.src div{flex:1;min-width:0}
+.src b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.src .pbar{height:4px}
+.src.done{border-color:var(--ok)}
+.pbar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.pbar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.src.done .pbar i{background:var(--ok)}
+.hero-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .kpi b{font:800 22px var(--f-display);font-variant-numeric:tabular-nums}
 .kpi .sub{font-size:12px;color:var(--muted)}
+.strip{display:flex;flex-direction:column;gap:8px}
+.strip h3{margin:0;font:700 14px var(--f-display);display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.strip h3 span{font:500 12px var(--f-body);color:var(--muted)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.thumb{flex:none;width:74px;border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:3px}
+.thumb .ph{aspect-ratio:63/88;border-radius:5px;overflow:hidden;background:var(--bg);position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb .lg{position:absolute;left:3px;top:3px}
 .ms-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.chips{display:inline-flex;gap:4px}
-.chips button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--muted)}
-.chips button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.chips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;gap:5px;align-items:center}
+.chips button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--panel))}
+
+/* card grid */
 #msGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.mc{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+#msGrid.grouped{display:flex;flex-direction:column;gap:20px}
+.grp h3{margin:0 0 8px;font:700 15px var(--f-display);display:flex;gap:10px;align-items:baseline}
+.grp h3 .dex{font:600 12px var(--f-mono);color:var(--muted)}
+.grp h3 .cnt{margin-left:auto;font:600 12px var(--f-mono);color:var(--muted)}
+.grp.done h3 .cnt{color:var(--ok)}
+.grp .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mc{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;position:relative}
 .mc.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
-.mc .ph{aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:var(--bg);cursor:pointer;position:relative;border:0;padding:0}
-.mc .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .15s}
-.mc:not(.done):not(.part) .ph img{filter:grayscale(.85) opacity(.55)}
-.mc .ph .ck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.mc .ph{aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:var(--bg);cursor:pointer;position:relative;border:0;padding:0;display:block;width:100%}
+.mc .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .3s}
+.mc:not(.done):not(.part) .ph img{filter:grayscale(.85) opacity(.5)}
+.mc .ph .ck{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:2}
+.mc .ph .lg{position:absolute;left:6px;top:6px;z-index:2}
+.mc.just .ck{animation:stamp .5s cubic-bezier(.2,1.7,.4,1)}
+.mc.just .ph img{animation:glow .7s ease-out}
 .mc .t{display:flex;justify-content:space-between;gap:6px;font-size:12px}
 .mc .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .mc .r{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .corner{position:absolute;left:14px;right:14px;top:calc(8px + (100% - 16px) * 0);pointer-events:none}
+.ibtn{position:absolute;z-index:3;width:30px;height:30px;border-radius:50%;border:0;background:rgba(10,12,18,.72);color:#fff;display:grid;place-items:center;padding:0;transition:transform .15s}
+.ibtn:active{transform:scale(.88)}
+.ibtn svg{width:15px;height:15px}
+.phw{position:relative}
+.zoom{right:6px;bottom:6px}
 .vars{display:flex;flex-wrap:wrap;gap:4px}
-.vars button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 6px;font-size:11px;font-weight:600;display:flex;gap:5px;align-items:center}
+.vars button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:3px 7px;font-size:11px;font-weight:600;display:flex;gap:5px;align-items:center;transition:transform .12s}
+.vars button:active{transform:scale(.94)}
 .vars button span{font-family:var(--f-mono);font-weight:400;color:var(--muted)}
 .vars button[aria-pressed=true]{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border-color:var(--ok);color:var(--ok)}
 .vars button[aria-pressed=true] span{color:inherit}
-.mc a{font-size:11px;color:var(--muted)}
-.ms-empty{max-width:520px;margin:40px auto;text-align:center;color:var(--muted)}
-.ms-empty h2{font:800 24px var(--f-display);color:var(--ink)}
-@media (max-width:900px){ #mastersView{grid-template-columns:1fr} .ms-side{border-right:0;border-bottom:1px solid var(--line)} .ms-side .pane{overflow:visible} #msGrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} }
+.mc .foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mc .foot a,.in-info a{font-size:11px;color:var(--muted)}
+.heart{border:0;background:none;padding:2px;color:var(--muted);display:grid;place-items:center}
+.heart svg{width:17px;height:17px}
+.heart[aria-pressed=true]{color:#d0334f}
+.heart[aria-pressed=true] svg{fill:currentColor}
+/* rare cards shimmer once complete */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.mc.rare.done{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--a),#f0a82a,#c4547a,#6f9cff,#3cc283,#f0a82a) border-box;animation:spin 5s linear infinite}
+@keyframes spin{to{--a:360deg}}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes glow{0%{filter:brightness(1.8) saturate(1.4)}100%{filter:none}}
+.ms-empty{max-width:560px;margin:30px auto;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.ms-empty h2{font:800 26px var(--f-display);color:var(--ink);margin:0;text-wrap:balance}
+.fan{display:flex;justify-content:center;height:120px;margin-bottom:6px}
+.fan i{width:72px;height:100px;border-radius:7px;margin:0 -14px;box-shadow:0 8px 20px rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.25)}
+.fan i:nth-child(1){background:linear-gradient(160deg,#c4547a,#6b3a6e);transform:rotate(-14deg) translateY(10px)}
+.fan i:nth-child(2){background:linear-gradient(160deg,#f0a82a,#c47a08);transform:translateY(-4px);z-index:1}
+.fan i:nth-child(3){background:linear-gradient(160deg,#6f9cff,#2f3f9a);transform:rotate(14deg) translateY(10px)}
+
+/* editor */
+.editor{max-width:720px;display:flex;flex-direction:column;gap:14px}
+.editor h2{margin:0;font:800 26px var(--f-display)}
+.ed-row{display:grid;grid-template-columns:190px 1fr auto;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.ed-row select{min-width:0;width:100%}
+.ed-row .x{border:0;background:none;color:var(--muted);font-size:16px;width:32px;height:32px}
+
+/* inspect */
+#inspect{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:16px}
+#inspect .in-back{position:absolute;inset:0;background:rgba(8,10,16,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.in-body{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%;overflow:auto;padding:max(10px,env(safe-area-inset-top,0px)) 4px max(10px,env(safe-area-inset-bottom,0px))}
+.in-stage{display:flex;align-items:center;gap:12px}
+#inCard{width:min(66vw,340px,calc((100vh - 300px) * 63 / 88));aspect-ratio:63/88;border-radius:4.5%/3.2%;overflow:hidden;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);touch-action:none;background:#222}
+#inCard img{width:100%;height:100%;object-fit:cover;display:block}
+#inCard.enter{animation:inEnter .5s cubic-bezier(.2,1.2,.3,1)}
+@keyframes inEnter{from{transform:perspective(900px) rotateY(-70deg) scale(.7);opacity:0}to{transform:perspective(900px);opacity:1}}
+.in-nav{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:22px;flex:none}
+.in-nav:disabled{opacity:.25}
+.in-info{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:min(92vw,420px);display:flex;flex-direction:column;gap:8px}
+.in-info h3{margin:0;font:800 19px var(--f-display);display:flex;gap:8px;align-items:center}
+.in-info .meta{color:var(--muted);font-size:12.5px}
+.in-info .row{justify-content:space-between}
+
+/* holo tilt */
+.tilt{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tilt.tilting{transition:transform .06s linear}
+.tilt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.45),transparent 42%),
+  linear-gradient(115deg,transparent 25%,rgba(255,60,200,.18) 40%,rgba(60,220,255,.2) 50%,rgba(255,230,60,.18) 60%,transparent 75%);
+  background-size:100% 100%,260% 260%;background-position:0 0,var(--px,50%) var(--py,50%);mix-blend-mode:color-dodge;opacity:0;transition:opacity .25s}
+.tilt.tilting::after{opacity:1}
+#inCard::after{opacity:.55}
+
+/* binder fun */
+@keyframes flipN{from{transform:perspective(1600px) rotateY(-16deg) translateX(40px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes flipP{from{transform:perspective(1600px) rotateY(16deg) translateX(-40px);opacity:.25}to{transform:none;opacity:1}}
+#spread.flip-n{animation:flipN .38s cubic-bezier(.2,.8,.2,1)}
+#spread.flip-p{animation:flipP .38s cubic-bezier(.2,.8,.2,1)}
+.slot.pop .card{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.55) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.res .ph{position:relative;transition:transform .12s}
+.res:active .ph{transform:scale(.95)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#bigWin{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:20px;background:rgba(8,10,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#bigWin .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 24px;text-align:center;max-width:380px;display:flex;flex-direction:column;gap:10px;align-items:center;animation:inEnter .6s cubic-bezier(.2,1.2,.3,1)}
+#bigWin .medal{font:800 54px/1 var(--f-display);background:linear-gradient(135deg,#f0a82a,#c4547a,#6f9cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bigWin h2{margin:0;font:800 24px var(--f-display);text-wrap:balance}
+#bigWin p{margin:0;color:var(--muted)}
+#soundBtn svg{width:18px;height:18px}
+@media (max-width:900px){ #mastersView{grid-template-columns:1fr} .ms-side{border-right:0;border-bottom:1px solid var(--line)} .ms-side .pane{overflow:visible} #msGrid,.grp .gg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} }
+@media (max-width:560px){ .hero{grid-template-columns:1fr;justify-items:center;text-align:center} .srcs{justify-content:center} .ring{width:118px;height:118px} .ed-row{grid-template-columns:1fr auto} .ed-row .lsel{grid-column:1/-1} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important} }
 
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:9px;font-weight:600;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
@@ -289,6 +421,9 @@ body{touch-action:manipulation}
     </div>
     <input id="binderName" class="bonly" type="text" aria-label="Name des Binders">
     <div class="grow"></div>
+    <span id="offlineDot" title="Keine Internetverbindung">● Offline</span>
+    <button class="btn hctl" id="installBtn" hidden>App installieren</button>
+    <button class="btn hctl" id="soundBtn" aria-label="Töne an oder aus"></button>
     <button class="btn" id="menuBtn" aria-expanded="false" aria-label="Einstellungen">⋯</button>
     <label class="ctl bonly hctl">Raster
       <select id="grid">
@@ -310,10 +445,7 @@ body{touch-action:manipulation}
   <section id="mastersView" hidden>
     <aside class="ms-side">
       <div class="pane" style="gap:14px">
-        <div>
-          <label class="lbl" for="msAddSel">Set hinzufügen</label>
-          <div class="row" style="margin-top:6px"><select id="msAddSel" class="full"><option value="">Set wählen …</option></select><button class="btn small primary" id="msAddBtn">Tracken</button></div>
-        </div>
+        <button class="btn primary" id="msNewBtn" style="justify-content:center;padding:9px 12px">+ Neues Masterset</button>
         <div id="msList" class="ms-list"></div>
         <fieldset>
           <legend>Preise</legend>
@@ -325,9 +457,9 @@ body{touch-action:manipulation}
             <option value="avg30">Durchschnitt 30 Tage</option>
             <option value="trend">Preistrend</option>
           </select>
-          <label class="lbl" for="msCmLang">Sprache auf Cardmarket</label>
+          <label class="lbl" for="msCmLang">Cardmarket-Links öffnen in</label>
           <select id="msCmLang" class="full"></select>
-          <p class="hint">Alle Preise in Euro aus der Preisübersicht von Cardmarket (täglich aktualisiert, abgerufen über TCGdex). Cardmarket führt diese Werte für alle Sprachen zusammen. Die Sprachwahl filtert die Angebote, wenn du eine Karte über den Link auf Cardmarket öffnest.</p>
+          <p class="hint">Preise in Euro aus der Preisübersicht von Cardmarket (über TCGdex), gültig für alle Sprachen zusammen. Für japanische und chinesische Karten gibt es dort oft keinen Preis.</p>
         </fieldset>
       </div>
     </aside>
@@ -411,6 +543,12 @@ body{touch-action:manipulation}
   <button data-m="masters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg>Mastersets</button>
 </nav>
 
+<div id="installBar" hidden role="dialog" aria-label="App installieren">
+  <img src="apple-touch-icon.png" alt="">
+  <div><b>Als App installieren</b>Tippe unten auf <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> <b style="display:inline">Teilen</b> und dann auf <b style="display:inline">„Zum Home-Bildschirm“</b>.</div>
+  <button class="btn small" id="installClose" aria-label="Hinweis schließen">✕</button>
+</div>
+
 <div id="printModal" hidden>
   <div class="pm-head">
     <h3>Druckbogen · A4, Kacheln 63 × 88 mm</h3>
@@ -421,6 +559,25 @@ body{touch-action:manipulation}
   </div>
   <div id="printRoot"></div>
 </div>
+<div id="inspect" hidden>
+  <div class="in-back" data-in="close"></div>
+  <div class="in-body">
+    <div class="in-stage">
+      <button class="in-nav" data-in="prev" aria-label="Vorherige Karte">‹</button>
+      <div id="inCard" class="tilt"><img id="inImg" alt=""></div>
+      <button class="in-nav" data-in="next" aria-label="Nächste Karte">›</button>
+    </div>
+    <div class="in-info" id="inInfo"></div>
+  </div>
+</div>
+<div id="bigWin" hidden><div class="card"><div class="medal" id="bwMedal">100 %</div><h2 id="bwTitle"></h2><p id="bwText"></p><button class="btn primary" id="bwClose">Weiter sammeln</button></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.7-1.8 4.7-9.3 9.3-9.3 9.3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="2" fill="none"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+</svg>
 <div id="toast" role="status"></div>
 
 <script>
@@ -525,6 +682,7 @@ function renderSpread(){
         layers+=`<img class="tile" src="${esc(artSrc(a))}" alt="" draggable="false" style="width:${g.w*u}px;height:${g.h*u}px;left:${g.l*u}px;top:${g.t*u}px">`;
         if(a.id===activeArt) cls+=' art-active'; });
       if(sel && sel.p===p && sel.i===i) cls+=' sel';
+      if(lastPlaced && lastPlaced.p===p && lastPlaced.i===i) cls+=' pop';
       if(pick && pick.start && inPick(gc,r)) cls+=' picking';
       if(card && S.dimMissing && !card.owned) cls+=' missing';
       html+=`<div class="${cls}" data-p="${p}" data-i="${i}" data-gc="${gc}" data-r="${r}" ${card&&!pick?'draggable="true"':''}>`+
@@ -547,15 +705,18 @@ function renderSpread(){
   $('#stage').classList.toggle('pickmode',!!pick);
   $('#stagePick').hidden=!pick;
   updateTarget();
+  lastPlaced=null;
+  if(flipDir){ sp.classList.remove('flip-n','flip-p'); void sp.offsetWidth; sp.classList.add(flipDir>0?'flip-n':'flip-p'); flipDir=0; }
 }
 function updateTarget(){
   const t=$('#target'); if(!t) return;
   t.innerHTML = sel ? `Nächste Karte kommt auf <b>Seite ${sel.p+1} · Feld ${sel.i+1}</b>` : 'Kein Feld markiert: die Karte kommt ins erste freie Feld der aktuellen Doppelseite.';
 }
+let flipDir=0, lastPlaced=null;
 function stepPage(d){
   if(isPhone()){ const idx=S.spread*2+phoneSide+d; if(idx<0||idx>=S.pages.length) return; S.spread=idx>>1; phoneSide=idx%2; }
   else { const s=S.spread+d; if(s<0||s>=nSpreads()) return; S.spread=s; }
-  sel=null; commit();
+  sel=null; flipDir=d; sfx('flip'); commit();
 }
 function renderStrip(){
   let h='';
@@ -615,9 +776,6 @@ async function loadSets(){
     const sets=[...setsCache[S.lang]].reverse();
     sel.innerHTML='<option value="">Alle Sets</option>'+sets.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.id)}${s.cardCount?.total?` (${s.cardCount.total})`:''}</option>`).join('');
     sel.value=cur;
-    const ms=$('#msAddSel'), mcur=ms.value;
-    ms.innerHTML='<option value="">Set wählen …</option>'+sets.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.id)}</option>`).join('');
-    ms.value=mcur;
   }catch(e){ status('Sets konnten nicht geladen werden. Besteht eine Internetverbindung?',true); }
 }
 function setNameOf(id){ const sid=id.slice(0,id.lastIndexOf('-')); const s=(setsCache[S.lang]||[]).find(x=>x.id===sid); return s?s.name:sid; }
@@ -673,14 +831,19 @@ async function search(more){
   }catch(e){ status('Suche fehlgeschlagen ('+e.message+'). Prüfe die Internetverbindung.',true); }
 }
 function renderResults(){
-  $('#results').innerHTML=results.map((c,k)=>`<button class="res" data-k="${k}" draggable="true" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}"><div class="ph"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false"></div><span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`).join('');
+  $('#results').innerHTML=results.map((c,k)=>`<button class="res" data-k="${k}" draggable="true" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}"><div class="ph tilt"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false"></div><span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`).join('');
 }
 
 /* ---------- placing ---------- */
 function placeCard(card, p, i){
+  const wasFull=S.pages[p].slots.every(Boolean);
   S.pages[p].slots[i]={...card, owned:S.pages[p].slots[i]?.id===card.id ? S.pages[p].slots[i].owned : false};
-  if(isPhone()&&document.body.dataset.m!=='binder') toast(`${card.name} → Seite ${p+1} · Feld ${i+1}`);
+  lastPlaced={p,i}; sfx('place'); buzz(6);
+  const nowFull=!wasFull && S.pages[p].slots.every(Boolean);
+  if(isPhone()&&document.body.dataset.m!=='binder') toast(nowFull?`Seite ${p+1} ist voll!`:`${card.name} → Seite ${p+1} · Feld ${i+1}`);
+  else if(nowFull) toast(`Seite ${p+1} ist voll!`);
   sel=nextEmpty(p,i); commit();
+  if(nowFull){ sfx('mile'); const sp=$('#spread'); if(sp.offsetParent){ const [x,y]=centerOf(sp); burst(x,y,60,1.4); } else rain(80); }
 }
 function nextEmpty(p,i){
   const n=S.cols*S.rows;
@@ -730,36 +893,130 @@ function buildPrint(){
     <footer>Reihenfolge (links→rechts, oben→unten): ${sh.map(t=>`${t.label} [${esc(t.a.name)}]`).join(' · ')}<br>S = Binderseite, F = Feld (Taschen von links oben gezählt). Druck auf 100 % / „Tatsächliche Größe“.</footer></section>`).join('');
 }
 
-/* ---------- Mastersets ---------- */
-let M = {sets:{}, order:[], active:null, priceRef:'low', cmLang:'de', view:'binder'};
-const msData = {}; let msLoading=null, msFilter='all', msQuery='', msSort='num';
-const CM_LANG={de:[3,'Deutsch'],en:[1,'Englisch'],fr:[2,'Französisch'],it:[5,'Italienisch'],es:[4,'Spanisch'],pt:[8,'Portugiesisch'],ja:[7,'Japanisch'],ko:[10,'Koreanisch']};
+/* ---------- Spaß-Ebene: Konfetti, Töne, Haptik, Holo ---------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FX={parts:[],run:false};
+function sizeFx(){ const cv=$('#fx'); if(!cv) return; const d=devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; }
+function burst(x,y,n=24,power=1){
+  if(reduceMotion) return; const cv=$('#fx'); if(!cv) return;
+  const cols=['#f0a82a','#c4547a','#6f9cff','#3cc283','#ffe2a8','#ffffff'];
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(2+Math.random()*5)*power;
+    FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3*power,r:3+Math.random()*4,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:55+Math.random()*45,sq:Math.random()<.55}); }
+  if(!FX.run){ FX.run=true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  const cv=$('#fx'), g=cv.getContext('2d'), d=devicePixelRatio||1;
+  g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,innerWidth,innerHeight);
+  FX.parts=FX.parts.filter(p=>p.life>0);
+  for(const p of FX.parts){ p.vy+=.17; p.vx*=.985; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life--;
+    g.save(); g.globalAlpha=Math.min(1,p.life/25); g.translate(p.x,p.y); g.rotate(p.rot); g.fillStyle=p.c;
+    if(p.sq) g.fillRect(-p.r,-p.r/2.4,p.r*2,p.r/1.2); else { g.beginPath(); g.arc(0,0,p.r*.6,0,7); g.fill(); }
+    g.restore(); }
+  if(FX.parts.length) requestAnimationFrame(fxLoop); else { FX.run=false; g.clearRect(0,0,innerWidth,innerHeight); }
+}
+function rain(n=150){ if(reduceMotion) return; for(let i=0;i<6;i++) setTimeout(()=>burst(innerWidth*(.1+.8*Math.random()), innerHeight*(.15+.2*Math.random()), Math.round(n/6), 1.5), i*110); }
+function centerOf(el){ const r=el.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
+let actx=null;
+function sfx(type,lift=0){
+  if(!M.sound) return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime;
+    const seq = type==='on'?[660+lift,990+lift*1.5] : type==='off'?[392,311] : type==='place'?[587,880] : type==='flip'?[420] : type==='big'?[523,659,784,1047,1319] : type==='mile'?[659,831,988] : [600];
+    const step = type==='big'?.09:.065;
+    seq.forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(), st=t+i*step;
+      o.type = type==='flip'?'sine':'triangle'; o.frequency.setValueAtTime(f,st);
+      if(type==='flip') o.frequency.exponentialRampToValueAtTime(150,st+.13);
+      g.gain.setValueAtTime(.0001,st); g.gain.exponentialRampToValueAtTime(type==='flip'?.05:.1,st+.012); g.gain.exponentialRampToValueAtTime(.0001,st+(type==='big'?.4:.17));
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st+.45); });
+  }catch(e){}
+}
+const buzz = p => { try{ navigator.vibrate?.(p); }catch(e){} };
+function tween(el,to,fmt){
+  if(!el) return; const from = el._v ?? to; el._v = to;
+  if(reduceMotion || Math.abs(from-to)<1e-9){ el.textContent=fmt(to); return; }
+  const t0=performance.now(), dur=750;
+  const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1 && el._v===to) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function bindTilt(){
+  const reset=t=>{ t.classList.remove('tilting'); t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); };
+  document.addEventListener('pointermove',e=>{
+    const t=e.target.closest?.('.tilt'); if(!t) return;
+    if(e.pointerType==='touch' && t.id!=='inCard') return;
+    const r=t.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height, max=t.id==='inCard'?18:11;
+    t.style.setProperty('--ry',((px-.5)*max*2).toFixed(2)+'deg'); t.style.setProperty('--rx',((.5-py)*max*2).toFixed(2)+'deg');
+    t.style.setProperty('--px',(px*100).toFixed(1)+'%'); t.style.setProperty('--py',(py*100).toFixed(1)+'%'); t.classList.add('tilting');
+  });
+  document.addEventListener('pointerout',e=>{ const t=e.target.closest?.('.tilt'); if(t && !t.contains(e.relatedTarget)) reset(t); });
+  document.addEventListener('pointerup',e=>{ if(e.pointerType==='touch'){ const t=$('#inCard'); if(t) setTimeout(()=>reset(t),400); } });
+}
+function bigWin(title,text,medal){ $('#bwMedal').textContent=medal; $('#bwTitle').textContent=title; $('#bwText').textContent=text; $('#bigWin').hidden=false; rain(220); sfx('big'); buzz([30,40,30,40,60]); }
+function updateSoundBtn(){ const b=$('#soundBtn'); if(!b) return; b.innerHTML=`<svg><use href="#${M.sound?'i-sound':'i-mute'}"/></svg>`; b.setAttribute('aria-pressed',M.sound); b.title=M.sound?'Töne ausschalten':'Töne einschalten'; }
+
+/* ---------- Mastersets (mehrsprachig) ---------- */
+let M = {collections:{}, order:[], active:null, priceRef:'low', cmLang:'auto', view:'binder', sound:true, group:'lang'};
+const msData = {}; const setsByLang = {};
+let msBusy=false, msForce=false, msLoading=null, msFilter='all', msQuery='', msSort='num', msSrc='all', msEdit=null;
+let msVisible=[], msIndex=new Map(), msDexName=new Map(), inspectList=[], inspectIdx=-1;
+const LANG_INFO={de:['Deutsch','DE',3],en:['Englisch','EN',1],fr:['Französisch','FR',2],it:['Italienisch','IT',5],es:['Spanisch','ES',4],pt:['Portugiesisch','PT',8],ja:['Japanisch','JA',7],ko:['Koreanisch','KO',10],'zh-tw':['Chinesisch (traditionell)','ZH-T',11],'zh-cn':['Chinesisch (vereinfacht)','ZH-S',6]};
+const ASIAN=['ja','ko','zh-tw','zh-cn'];
+const lgBadge = l => `<span class="lg lg-${LANG_INFO[l]?l:'x'}" title="${esc(LANG_INFO[l]?.[0]||l)}">${esc(LANG_INFO[l]?.[1]||l)}</span>`;
 const VAR_LABEL={base:'Karte',normal:'Normal',holo:'Holo',reverse:'Reverse',firstEdition:'1. Ed.',wPromo:'W-Promo'};
 const REF_LABEL={low:'günstigster Preis',avg:'Durchschnitt',avg7:'Ø 7 Tage',avg30:'Ø 30 Tage',trend:'Preistrend'};
+const RARE=/illustration|secret|hyper|ultra|shiny|gold|special|rainbow|amazing|radiant|ace spec|full art|crown|\b(sar|sr|ur|hr|ar|chr|csr|ssr|s|sa)\b/i;
 const DAY=864e5;
 let msSaveT; function saveM(){ clearTimeout(msSaveT); msSaveT=setTimeout(()=>store.set('masters',M),300); }
 const eur = v => v==null ? '–' : v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-const msKey = id => 'ms_'+S.lang+'_'+id;
+const srcKey = (l,id) => 'ms2_'+l+'_'+id;
+const ownKey = c => c.lang+'|'+c.id;
 
-function trimCard(d){ return {id:d.id, localId:d.localId, name:d.name, image:d.image, rarity:d.rarity, variants:d.variants, cm:d.pricing?.cardmarket||null}; }
-async function loadSetData(id, force){
-  const key=msKey(id); let cached=msData[key]||await store.get(key);
+function adoptMasters(m){
+  if(!m) return;
+  const out=Object.assign({collections:{},order:[],active:null,priceRef:'low',cmLang:'auto',view:'binder',sound:true,group:'lang'}, m);
+  if(m.sets && !m.collections){ // Umzug vom alten Format (ein Set = ein Masterset)
+    out.collections={}; out.order=[]; const lang=(S&&S.lang)||'de';
+    (m.order||Object.keys(m.sets)).forEach(sid=>{ const s=m.sets[sid]; if(!s) return; const id=uid(), owned={};
+      Object.entries(s.owned||{}).forEach(([cid,v])=>owned[lang+'|'+cid]=v);
+      out.collections[id]={id,name:s.name,sources:[{lang,setId:sid,name:s.name,logo:s.logo||null}],reverse:s.reverse!==false,variants:!!s.variants,secrets:s.secrets!==false,owned,wish:{},log:[],stats:s.stats||null};
+      out.order.push(id); if(m.active===sid) out.active=id; });
+    if(!out.active) out.active=out.order[0]||null;
+  }
+  delete out.sets;
+  if(out.cmLang!=='auto' && !LANG_INFO[out.cmLang]) out.cmLang='auto';
+  Object.values(out.collections).forEach(c=>{ c.wish=c.wish||{}; c.log=c.log||[]; c.owned=c.owned||{}; });
+  out.order=out.order.filter(id=>out.collections[id]);
+  M=out;
+}
+
+async function apiL(lang,path){ const r=await fetch(API+lang+path); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+function setsFor(lang){
+  if(setsCache[lang]) return Promise.resolve(setsCache[lang]);
+  if(!setsByLang[lang]) setsByLang[lang]=apiL(lang,'/sets').then(l=>(setsCache[lang]=l)).catch(e=>{ delete setsByLang[lang]; throw e; });
+  return setsByLang[lang];
+}
+function trimCard(d,lang){ return {id:d.id, lang, localId:d.localId, name:d.name, image:d.image, rarity:d.rarity, variants:d.variants, dexId:d.dexId||null, cm:d.pricing?.cardmarket||null}; }
+async function loadSetData(lang,id,force){
+  const key=srcKey(lang,id); const cached=msData[key]||await store.get(key);
   if(cached && !force && Date.now()-cached.fetched<DAY){ msData[key]=cached; return cached; }
   try{
-    const set=await api('/sets/'+encodeURIComponent(id));
+    const set=await apiL(lang,'/sets/'+encodeURIComponent(id));
     const briefs=set.cards||[], out=new Array(briefs.length); let next=0, done=0;
-    msLoading={id,done:0,total:briefs.length}; renderMasters();
+    msLoading={label:`${LANG_INFO[lang]?.[1]||lang} · ${set.name}`, done:0, total:briefs.length}; updateLoading();
     const worker=async()=>{ while(next<briefs.length){ const k=next++;
-      try{ out[k]=trimCard(await api('/cards/'+encodeURIComponent(briefs[k].id))); }catch(e){ out[k]={...briefs[k], cm:null, err:true}; }
+      try{ out[k]=trimCard(await apiL(lang,'/cards/'+encodeURIComponent(briefs[k].id)),lang); }
+      catch(e){ out[k]={id:briefs[k].id, lang, localId:briefs[k].localId, name:briefs[k].name, image:briefs[k].image, cm:null, err:true}; }
       msLoading.done=++done; updateLoading(); } };
     await Promise.all(Array.from({length:6},worker));
     out.sort((a,b)=>String(a.localId).localeCompare(String(b.localId),undefined,{numeric:true}));
-    const data={fetched:Date.now(), set:{id:set.id,name:set.name,logo:set.logo,releaseDate:set.releaseDate,serie:set.serie?.name,official:set.cardCount?.official,total:set.cardCount?.total}, cards:out};
+    const data={fetched:Date.now(), lang, set:{id:set.id,name:set.name,logo:set.logo,releaseDate:set.releaseDate,serie:set.serie?.name,official:set.cardCount?.official,total:set.cardCount?.total}, cards:out};
     msData[key]=data; store.set(key,data); return data;
-  }catch(e){ if(cached){ msData[key]=cached; toast('Keine Verbindung – zeige gespeicherte Preise'); return cached; } throw e; }
+  }catch(e){ if(cached){ msData[key]=cached; toast('Keine Verbindung – zeige gespeicherte Daten'); return cached; } throw e; }
   finally{ msLoading=null; }
 }
-function updateLoading(){ const p=$('#msProg'), b=$('#msProgBar'); if(!p||!msLoading) return; p.textContent=`${msLoading.done} von ${msLoading.total} Karten`; b.style.width=(msLoading.done/Math.max(1,msLoading.total)*100)+'%'; }
+async function loadCollection(col,force){ for(const s of col.sources) await loadSetData(s.lang,s.setId,force); }
+function colDatas(col){ const ds=col.sources.map(s=>msData[srcKey(s.lang,s.setId)]); return ds.every(Boolean)?ds:null; }
+function updateLoading(){ const p=$('#msProg'), b=$('#msProgBar'), l=$('#msProgLabel'); if(!p||!msLoading) return; l.textContent=msLoading.label; p.textContent=`${msLoading.done} von ${msLoading.total} Karten`; b.style.width=(msLoading.done/Math.max(1,msLoading.total)*100)+'%'; }
 
 function entriesOf(c,cfg){
   const v=c.variants||{normal:true}, out=[];
@@ -775,84 +1032,230 @@ function priceOf(c,k){
   for(const key of keys){ const v=p[key]; if(typeof v==='number' && v>0) return v; }
   return null;
 }
-function cmLink(c){ const [code]=CM_LANG[M.cmLang]||[3]; return `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name)}&language=${code}`; }
-function cardsInScope(data,cfg){ if(cfg.secrets!==false || !data.set.official) return data.cards; return data.cards.filter(c=>{ const n=parseInt(c.localId,10); return isNaN(n) || n<=data.set.official; }); }
-function msStats(data,cfg){
-  let total=0,have=0,vHave=0,vMiss=0,noPrice=0;
-  cardsInScope(data,cfg).forEach(c=>entriesOf(c,cfg).forEach(k=>{ total++; const o=isOwned(cfg.owned[c.id],k), p=priceOf(c,k); if(p==null) noPrice++; if(o){ have++; vHave+=p||0; } else vMiss+=p||0; }));
-  return {total,have,vHave,vMiss,noPrice};
+function searchName(c){ if(ASIAN.includes(c.lang) && c.dexId?.[0] && msDexName.has(c.dexId[0])) return msDexName.get(c.dexId[0]); return c.name; }
+function cmLink(c){ const code = M.cmLang==='auto' ? (LANG_INFO[c.lang]?.[2]||1) : (LANG_INFO[M.cmLang]?.[2]||1);
+  return `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent(searchName(c))}&language=${code}`; }
+function cardsInScope(d,col){ if(col.secrets!==false || !d.set.official) return d.cards; return d.cards.filter(c=>{ const n=parseInt(c.localId,10); return isNaN(n) || n<=d.set.official; }); }
+function colStats(col,datas){
+  let total=0,have=0,vHave=0,vMiss=0,noPrice=0,wishSum=0,wishN=0; const per=[];
+  datas.forEach((d,i)=>{ const ps=per[i]={have:0,total:0};
+    cardsInScope(d,col).forEach(c=>{ const k=ownKey(c), own=col.owned[k], w=!!col.wish[k]; if(w) wishN++;
+      entriesOf(c,col).forEach(e=>{ total++; ps.total++; const o=isOwned(own,e), p=priceOf(c,e); if(p==null) noPrice++;
+        if(o){ have++; ps.have++; vHave+=p||0; } else { vMiss+=p||0; if(w) wishSum+=p||0; } }); }); });
+  return {total,have,vHave,vMiss,noPrice,wishSum,wishN,per};
 }
 
+/* ----- Sidebar ----- */
+function miniRing(p){ const r=18, C=2*Math.PI*r; return `<svg class="mini-ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="bg" cx="23" cy="23" r="${r}"/><circle class="fg" cx="23" cy="23" r="${r}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-p)).toFixed(2)}"/></svg>`; }
 function renderMsSide(){
-  $('#msList').innerHTML = M.order.length ? M.order.map(id=>{ const s=M.sets[id], st=s.stats||{have:0,total:0}, pct=st.total?Math.round(st.have/st.total*100):0;
-    return `<button class="ms-item" data-set="${esc(id)}" aria-current="${id===M.active}">${s.logo?`<img src="${esc(s.logo)}.png" alt="" loading="lazy">`:'<span></span>'}<div><b>${esc(s.name)}</b><small>${st.total?`${st.have} / ${st.total} · ${pct} %`:'noch nicht geladen'}</small><div class="pbar"><i style="width:${pct}%"></i></div></div></button>`; }).join('')
-    : '<p class="hint">Noch keine Sets getrackt.</p>';
+  $('#msList').innerHTML = M.order.length ? M.order.map(id=>{ const c=M.collections[id]; const st=c.stats||{have:0,total:0}, p=st.total?st.have/st.total:0;
+    return `<button class="ms-item" data-col="${id}" aria-current="${id===M.active && !msEdit}">${miniRing(p)}<div><b>${esc(c.name)}</b><small>${st.total?`${st.have} / ${st.total} · ${Math.round(p*100)} %`:'noch nicht geladen'}</small><div class="langs">${[...new Set(c.sources.map(s=>s.lang))].map(lgBadge).join('')}</div></div></button>`; }).join('')
+    : '<p class="hint">Noch keine Mastersets.</p>';
   $('#msPriceRef').value=M.priceRef; $('#msCmLang').value=M.cmLang;
 }
-function msStatsHTML(data,cfg){
-  const st=msStats(data,cfg), pct=st.total?st.have/st.total*100:0;
-  cfg.stats={have:st.have,total:st.total}; saveM();
-  return `<div class="pbar big" aria-label="Fortschritt"><i style="width:${pct}%"></i></div>
-  <div class="kpis">
-    <div class="kpi"><small>Fortschritt</small><b>${pct.toLocaleString('de-DE',{maximumFractionDigits:1})} %</b><div class="sub">${st.have} von ${st.total} Einträgen</div></div>
-    <div class="kpi"><small>Wert gesammelt</small><b>${eur(st.vHave)}</b><div class="sub">${REF_LABEL[M.priceRef]}</div></div>
-    <div class="kpi"><small>Fehlt noch</small><b>${eur(st.vMiss)}</b><div class="sub">${st.total-st.have} Einträge offen</div></div>
-    <div class="kpi"><small>Masterset gesamt</small><b>${eur(st.vHave+st.vMiss)}</b><div class="sub">${st.noPrice?`${st.noPrice} ohne Preis`:'alle mit Preis'}</div></div>
-  </div>`;
-}
-function tileHTML(c,cfg){
-  const ents=entriesOf(c,cfg), own=cfg.owned[c.id], n=ents.filter(k=>isOwned(own,k)).length;
-  const cls=n===ents.length?'done':n?'part':'';
-  return `<div class="mc ${cls}" data-id="${esc(c.id)}">
-    <button class="ph" data-ms="all" title="Alles abhaken oder zurücksetzen">${c.image?`<img src="${esc(c.image)}/low.webp" loading="lazy" alt="${esc(c.name)}">`:`<span class="hint" style="display:grid;place-items:center;height:100%">kein Bild</span>`}${cls==='done'?'<span class="ck">✓</span>':''}</button>
-    <div class="t"><b title="${esc(c.name)}">${esc(c.name)}</b><span class="mono">${esc(c.localId)}</span></div>
-    <div class="r">${esc(c.rarity||'–')}</div>
-    <div class="vars">${ents.map(k=>`<button data-ms="tog" data-k="${k}" aria-pressed="${isOwned(own,k)}">${VAR_LABEL[k]}<span>${eur(priceOf(c,k))}</span></button>`).join('')}</div>
-    <a href="${esc(cmLink(c))}" target="_blank" rel="noopener">Auf Cardmarket ansehen ↗</a>
-  </div>`;
-}
-function visibleCards(data,cfg){
-  let list=cardsInScope(data,cfg);
-  if(msQuery){ const q=msQuery.toLowerCase(); list=list.filter(c=>c.name.toLowerCase().includes(q)||String(c.localId).toLowerCase()===q||(c.rarity||'').toLowerCase().includes(q)); }
-  if(msFilter!=='all') list=list.filter(c=>{ const e=entriesOf(c,cfg), n=e.filter(k=>isOwned(cfg.owned[c.id],k)).length; return msFilter==='missing' ? n<e.length : n===e.length; });
-  if(msSort==='price') list=[...list].sort((a,b)=>(priceOf(b,entriesOf(b,cfg)[0])||0)-(priceOf(a,entriesOf(a,cfg)[0])||0));
-  return list;
-}
-function renderMsGrid(data,cfg){ const list=visibleCards(data,cfg); $('#msGrid').innerHTML=list.length?list.map(c=>tileHTML(c,cfg)).join(''):'<p class="hint">Keine Karten für diesen Filter.</p>'; }
+
+/* ----- Hauptansicht ----- */
 async function renderMasters(){
-  renderMsSide();
-  const main=$('#msMain'), id=M.active, cfg=M.sets[id];
-  if(!cfg){ main.innerHTML=`<div class="ms-empty"><h2>Mastersets tracken</h2><p>Wähle links ein Set und klicke „Tracken“. Danach hakst du ab, welche Karten du hast. Reverse Holos und Varianten kannst du pro Set mitzählen lassen, zu jedem Eintrag steht der aktuelle Cardmarket-Preis.</p></div>`; return; }
-  const data=msData[msKey(id)];
-  if(!data){
-    main.innerHTML=`<div class="ms-empty"><h2>${esc(cfg.name)}</h2><p>Lade Kartendetails und Preise …</p><p id="msProg" class="mono">${msLoading?`${msLoading.done} von ${msLoading.total} Karten`:''}</p><div class="pbar big"><i id="msProgBar" style="width:0"></i></div></div>`;
-    if(msLoading) return;
-    try{ await loadSetData(id); }catch(e){ main.innerHTML=`<div class="ms-empty"><h2>Set konnte nicht geladen werden</h2><p>${esc(e.message)} – prüfe die Internetverbindung.</p><button class="btn" data-ms="retry">Erneut laden</button></div>`; return; }
-    if(M.active===id && M.view==='masters') renderMasters(); return;
+  renderMsSide(); const main=$('#msMain');
+  if(msEdit){ renderEditor(); return; }
+  const col=M.collections[M.active];
+  if(!col){ main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>Dein erstes Masterset</h2><p>Ein Masterset kann ein Set in einer Sprache sein oder dasselbe Set in mehreren Sprachen, zum Beispiel deutsch, japanisch und chinesisch zusammen. Du hakst ab, was du hast, und siehst sofort, was noch fehlt und was es kostet.</p><button class="btn primary" data-ms="new">+ Masterset anlegen</button></div>`; return; }
+  const datas=colDatas(col);
+  if(!datas || msForce){
+    main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>${esc(col.name)}</h2><p>Karten und Preise werden geladen. Beim ersten Mal dauert das einen Moment, danach geht es sofort.</p><p class="mono" id="msProgLabel"></p><p id="msProg" class="mono"></p><div class="pbar" style="width:min(320px,80%)"><i id="msProgBar" style="width:0"></i></div></div>`;
+    if(msBusy) return; msBusy=true; const force=msForce; msForce=false;
+    try{ await loadCollection(col,force); }
+    catch(e){ msBusy=false; main.innerHTML=`<div class="ms-empty"><h2>Laden hat nicht geklappt</h2><p>${esc(e.message)} – prüfe die Internetverbindung.</p><button class="btn" data-ms="retry">Erneut versuchen</button></div>`; return; }
+    msBusy=false; if(M.view==='masters' && !msEdit) renderMasters(); return;
   }
-  const s=data.set, upd=data.cards.find(c=>c.cm?.updated)?.cm.updated;
-  main.innerHTML=`
-  <div class="ms-head">${s.logo?`<img class="logo" src="${esc(s.logo)}.png" alt="">`:''}
-    <div style="min-width:0"><h2>${esc(s.name)}</h2><div class="meta">${[s.serie, s.releaseDate&&new Date(s.releaseDate).toLocaleDateString('de-DE'), s.official&&`${s.official} Karten + ${Math.max(0,(s.total||0)-s.official)} Secrets`, `Preise geladen ${new Date(data.fetched).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}`, upd&&`Cardmarket-Stand ${new Date(upd).toLocaleDateString('de-DE')}`].filter(Boolean).map(esc).join(' · ')}</div></div>
-    <div class="grow"></div>
-    <button class="btn small" data-ms="refresh">Preise aktualisieren</button>
-    <button class="btn small" data-ms="untrack">Nicht mehr tracken</button>
+  renderCollection(col,datas);
+}
+function renderCollection(col,datas){
+  msIndex=new Map(); msDexName=new Map();
+  datas.forEach(d=>d.cards.forEach(c=>{ c._set=d.set.name; msIndex.set(ownKey(c),c); if(!ASIAN.includes(c.lang) && c.dexId?.[0] && !msDexName.has(c.dexId[0])) msDexName.set(c.dexId[0],c.name); }));
+  if(msSrc!=='all' && !col.sources.some(s=>s.lang+'|'+s.setId===msSrc)) msSrc='all';
+  const upd=datas.flatMap(d=>d.cards.map(c=>c.cm?.updated).filter(Boolean)).sort().pop();
+  const fetched=Math.min(...datas.map(d=>d.fetched));
+  const R=56, C=2*Math.PI*R, langs=[...new Set(col.sources.map(s=>LANG_INFO[s.lang]?.[0]||s.lang))];
+  const chip=(grp,v,l,cur)=>`<button data-ms="${grp}" data-v="${esc(v)}" aria-pressed="${cur===v}">${l}</button>`;
+  $('#msMain').innerHTML=`
+  <div class="hero">
+    <div class="ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="${R}"/><circle class="fg" id="ringFg" cx="66" cy="66" r="${R}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}"/></svg><div class="val"><div><b id="ringPct">0 %</b><small id="ringCnt"></small></div></div></div>
+    <div style="min-width:0"><h2>${esc(col.name)}</h2>
+      <div class="meta">${datas.length} ${datas.length===1?'Set':'Sets'} · ${langs.map(esc).join(', ')} · Daten von ${new Date(fetched).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}${upd?` · Cardmarket-Stand ${new Date(upd).toLocaleDateString('de-DE')}`:''}</div>
+      <div class="srcs" id="srcs">${col.sources.map((s,i)=>`<div class="src" data-i="${i}">${datas[i].set.logo?`<img src="${esc(datas[i].set.logo)}.png" alt="" loading="lazy">`:''}<div><b>${lgBadge(s.lang)} ${esc(datas[i].set.name)}</b><small class="sc"></small><div class="pbar"><i style="width:0"></i></div></div></div>`).join('')}</div>
+    </div>
+    <div class="hero-actions"><button class="btn small" data-ms="edit">Sprachen &amp; Sets bearbeiten</button><button class="btn small" data-ms="refresh">Preise aktualisieren</button></div>
   </div>
-  <div id="msStats" style="display:flex;flex-direction:column;gap:10px">${msStatsHTML(data,cfg)}</div>
+  <div class="kpis">
+    <div class="kpi"><small>Wert gesammelt</small><b id="kHave">–</b><div class="sub">${REF_LABEL[M.priceRef]}</div></div>
+    <div class="kpi"><small>Fehlt noch</small><b id="kMiss">–</b><div class="sub" id="kMissSub"></div></div>
+    <div class="kpi"><small>Wunschliste</small><b id="kWish">–</b><div class="sub" id="kWishSub"></div></div>
+    <div class="kpi"><small>Masterset gesamt</small><b id="kTotal">–</b><div class="sub" id="kTotalSub"></div></div>
+  </div>
+  <div class="strip" id="goals"></div>
+  <div class="strip" id="recent"></div>
   <div class="ms-tools">
-    <label class="ctl"><input type="checkbox" data-cfg="reverse" ${cfg.reverse?'checked':''}> Reverse Holos mitzählen</label>
-    <label class="ctl"><input type="checkbox" data-cfg="variants" ${cfg.variants?'checked':''}> Varianten einzeln zählen (Normal / Holo / 1. Ed.)</label>
-    <label class="ctl"><input type="checkbox" data-cfg="secrets" ${cfg.secrets!==false?'checked':''}> Secret Rares mitzählen</label>
+    <label class="ctl"><input type="checkbox" data-cfg="reverse" ${col.reverse?'checked':''}> Reverse Holos mitzählen</label>
+    <label class="ctl"><input type="checkbox" data-cfg="variants" ${col.variants?'checked':''}> Varianten einzeln (Normal / Holo / 1. Ed.)</label>
+    <label class="ctl"><input type="checkbox" data-cfg="secrets" ${col.secrets!==false?'checked':''}> Secret Rares mitzählen</label>
   </div>
   <div class="ms-tools">
-    <div class="chips">${[['all','Alle'],['missing','Fehlend'],['owned','Komplett']].map(([v,l])=>`<button data-ms="filter" data-v="${v}" aria-pressed="${msFilter===v}">${l}</button>`).join('')}</div>
-    <input type="text" id="msQ" placeholder="Name, Nummer oder Seltenheit" value="${esc(msQuery)}" style="flex:1;min-width:160px">
-    <select id="msSort" class="full" style="flex:0 0 auto"><option value="num">Nach Nummer</option><option value="price">Nach Preis</option></select>
+    <div class="chips">${chip('filter','all','Alle',msFilter)}${chip('filter','missing','Fehlend',msFilter)}${chip('filter','owned','Komplett',msFilter)}${chip('filter','wish','Wunschliste',msFilter)}</div>
+    ${col.sources.length>1?`<div class="chips">${chip('src','all','Alle Sprachen',msSrc)}${col.sources.map((s,i)=>chip('src',s.lang+'|'+s.setId,`${lgBadge(s.lang)} ${esc(datas[i].set.id)}`,msSrc)).join('')}</div>`:''}
+  </div>
+  <div class="ms-tools">
+    <div class="chips">${chip('group','lang','Nach Set',M.group)}${chip('group','dex','Nach Pokémon',M.group)}</div>
+    <input type="text" id="msQ" placeholder="Name, Nummer oder Seltenheit" value="${esc(msQuery)}" style="flex:1;min-width:160px" aria-label="Karten durchsuchen">
+    <select id="msSort" class="full" style="flex:0 0 auto" aria-label="Sortierung"><option value="num">Nach Nummer</option><option value="dex">Nach Pokédex</option><option value="price">Nach Preis</option></select>
   </div>
   <div id="msGrid"></div>`;
   $('#msSort').value=msSort;
-  renderMsGrid(data,cfg);
+  paintStats(col,datas,true); renderStrips(col,datas); renderMsGrid(col,datas);
 }
+function paintStats(col,datas,first){
+  const st=colStats(col,datas); col.stats={have:st.have,total:st.total}; saveM();
+  const p=st.total?st.have/st.total:0, fg=$('#ringFg'); if(!fg) return st;
+  const C=2*Math.PI*56; requestAnimationFrame(()=>requestAnimationFrame(()=>{ fg.style.strokeDashoffset=(C*(1-p)).toFixed(2); fg.style.stroke=p>=1?'var(--ok)':''; }));
+  const pct=$('#ringPct'); if(first) pct._v=0; tween(pct,p*100,v=>(Math.round(v*10)/10).toLocaleString('de-DE')+' %');
+  $('#ringCnt').textContent=`${st.have} von ${st.total}`;
+  [['#kHave',st.vHave],['#kMiss',st.vMiss],['#kWish',st.wishSum],['#kTotal',st.vHave+st.vMiss]].forEach(([s,v])=>{ const el=$(s); if(first) el._v=0; tween(el,v,eur); });
+  $('#kMissSub').textContent=`${st.total-st.have} Einträge offen`;
+  $('#kWishSub').textContent=st.wishN?`${st.wishN} ${st.wishN===1?'Karte':'Karten'} gemerkt`:'Herz an einer Karte setzen';
+  $('#kTotalSub').textContent=st.noPrice?`${st.noPrice} Einträge ohne Preis`:'alle mit Preis';
+  document.querySelectorAll('#srcs .src').forEach(el=>{ const ps=st.per[+el.dataset.i]; if(!ps) return; const q=ps.total?ps.have/ps.total:0;
+    el.querySelector('.sc').textContent=`${ps.have} / ${ps.total} · ${Math.round(q*100)} %`;
+    const bar=el.querySelector('.pbar i'); requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width=(q*100)+'%'));
+    el.classList.toggle('done',ps.total>0&&ps.have===ps.total); });
+  renderMsSide();
+  return st;
+}
+function thumbHTML(c,label){ return `<button class="thumb" data-ms="zoom" data-key="${esc(ownKey(c))}"><div class="ph">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:''}${lgBadge(c.lang)}</div><span>${esc(c.name)}</span><span>${label}</span></button>`; }
+function ago(t){ const m=Math.round((Date.now()-t)/6e4); if(m<1) return 'gerade eben'; if(m<60) return `vor ${m} Min.`; const h=Math.round(m/60); if(h<24) return `vor ${h} Std.`; const d=Math.round(h/24); return d===1?'gestern':`vor ${d} Tagen`; }
+function renderStrips(col,datas){
+  const miss=[]; datas.forEach(d=>cardsInScope(d,col).forEach(c=>{ const own=col.owned[ownKey(c)]; entriesOf(c,col).forEach(e=>{ if(!isOwned(own,e)){ const p=priceOf(c,e); if(p!=null) miss.push({c,e,p}); } }); }));
+  miss.sort((a,b)=>a.p-b.p); const top=miss.slice(0,10), sum=top.reduce((s,x)=>s+x.p,0);
+  $('#goals').innerHTML = top.length ? `<h3>Günstig zum Vervollständigen <span>Diese ${top.length} zusammen: ${eur(sum)}</span></h3><div class="thumbs">${top.map(x=>thumbHTML(x.c,`${VAR_LABEL[x.e]} · ${eur(x.p)}`)).join('')}</div>` : '';
+  const log=(col.log||[]).map(l=>({c:msIndex.get(l.k),t:l.t})).filter(x=>x.c).slice(0,12);
+  $('#recent').innerHTML = log.length ? `<h3>Zuletzt gesammelt <span>${log.length===12?'die letzten 12':''}</span></h3><div class="thumbs">${log.map(x=>thumbHTML(x.c,ago(x.t))).join('')}</div>` : '';
+}
+function tileHTML(c,col,just){
+  const k=ownKey(c), ents=entriesOf(c,col), own=col.owned[k], n=ents.filter(e=>isOwned(own,e)).length;
+  const cls=['mc', n===ents.length?'done':n?'part':'', RARE.test(c.rarity||'')?'rare':'', just?'just':''].filter(Boolean).join(' ');
+  return `<div class="${cls}" data-key="${esc(k)}">
+    <div class="phw"><button class="ph tilt" data-ms="all" aria-label="${esc(c.name)}: alles abhaken oder zurücksetzen">${c.image?`<img src="${esc(c.image)}/low.webp" loading="lazy" alt="">`:`<span class="hint" style="display:grid;place-items:center;height:100%">kein Bild</span>`}${col.sources.length>1?lgBadge(c.lang):''}${n===ents.length?'<span class="ck">✓</span>':''}</button>
+    <button class="ibtn zoom" data-ms="zoom" aria-label="Karte groß ansehen"><svg><use href="#i-zoom"/></svg></button></div>
+    <div class="t"><b title="${esc(c.name)}">${esc(c.name)}</b><span class="mono">${esc(c.localId)}</span></div>
+    <div class="r">${esc(c.rarity||'–')}</div>
+    <div class="vars">${ents.map(e=>`<button data-ms="tog" data-k="${e}" aria-pressed="${isOwned(own,e)}">${VAR_LABEL[e]}<span>${eur(priceOf(c,e))}</span></button>`).join('')}</div>
+    <div class="foot"><a href="${esc(cmLink(c))}" target="_blank" rel="noopener">Cardmarket ↗</a><button class="heart" data-ms="wish" aria-pressed="${!!col.wish[k]}" aria-label="Wunschliste"><svg><use href="#i-heart"/></svg></button></div>
+  </div>`;
+}
+function visibleCards(col,datas){
+  let list=[];
+  datas.forEach((d,i)=>{ const s=col.sources[i]; if(msSrc!=='all' && msSrc!==s.lang+'|'+s.setId) return; list.push(...cardsInScope(d,col)); });
+  if(msQuery){ const q=msQuery.toLowerCase(); list=list.filter(c=>c.name.toLowerCase().includes(q)||String(c.localId).toLowerCase()===q||(c.rarity||'').toLowerCase().includes(q)||(msDexName.get(c.dexId?.[0])||'').toLowerCase().includes(q)); }
+  const done=c=>{ const e=entriesOf(c,col); return e.every(x=>isOwned(col.owned[ownKey(c)],x)); };
+  if(msFilter==='wish') list=list.filter(c=>col.wish[ownKey(c)]);
+  else if(msFilter==='missing') list=list.filter(c=>!done(c));
+  else if(msFilter==='owned') list=list.filter(done);
+  if(msSort==='price') list=[...list].sort((a,b)=>(priceOf(b,entriesOf(b,col)[0])||0)-(priceOf(a,entriesOf(a,col)[0])||0));
+  if(msSort==='dex') list=[...list].sort((a,b)=>(a.dexId?.[0]||1e4)-(b.dexId?.[0]||1e4));
+  return list;
+}
+function grpCount(cs,col){ return cs.filter(c=>entriesOf(c,col).every(e=>isOwned(col.owned[ownKey(c)],e))).length; }
+function renderMsGrid(col,datas){
+  const list=visibleCards(col,datas), g=$('#msGrid'); msVisible=list.map(ownKey);
+  g.classList.toggle('grouped',M.group==='dex');
+  if(!list.length){ g.innerHTML=`<p class="hint">${msFilter==='wish'?'Noch nichts auf der Wunschliste. Tippe das Herz an einer Karte an.':'Keine Karten für diesen Filter.'}</p>`; return; }
+  if(M.group!=='dex'){ g.innerHTML=list.map(c=>tileHTML(c,col)).join(''); return; }
+  const groups=new Map();
+  list.forEach(c=>{ const d=c.dexId?.[0]; const key=d?'d'+String(d).padStart(5,'0'):'z'; if(!groups.has(key)) groups.set(key,[]); groups.get(key).push(c); });
+  const keys=[...groups.keys()].sort(); msVisible=keys.flatMap(k=>groups.get(k).map(ownKey));
+  g.innerHTML=keys.map(k=>{ const cs=groups.get(k), dex=k==='z'?null:+k.slice(1), name=dex?(msDexName.get(dex)||cs[0].name):'Trainer, Energie & Sonstiges', dn=grpCount(cs,col);
+    return `<section class="grp${dn===cs.length?' done':''}" data-g="${k}" data-name="${esc(name)}"><h3>${dex?`<span class="dex">#${String(dex).padStart(4,'0')}</span>`:''}${esc(name)}<span class="cnt">${dn} / ${cs.length}</span></h3><div class="gg">${cs.map(c=>tileHTML(c,col)).join('')}</div></section>`; }).join('');
+}
+function refreshTile(c,col,just){
+  const tile=document.querySelector(`#msGrid .mc[data-key="${CSS.escape(ownKey(c))}"]`); if(!tile) return;
+  const grp=tile.closest('.grp'); tile.outerHTML=tileHTML(c,col,just);
+  if(grp){ const cs=[...grp.querySelectorAll('.mc')].map(t=>msIndex.get(t.dataset.key)).filter(Boolean), dn=grpCount(cs,col);
+    grp.querySelector('.cnt').textContent=`${dn} / ${cs.length}`; const was=grp.classList.contains('done'); grp.classList.toggle('done',dn===cs.length);
+    if(!was && dn===cs.length && cs.length>1){ toast(`${grp.dataset.name} komplett in allen Sprachen!`); sfx('mile'); const [x,y]=centerOf(grp.querySelector('h3')); burst(x,y,40,1.2); } }
+}
+function toggleEntry(col,datas,c,act,k,originEl){
+  const key=ownKey(c), before=colStats(col,datas), ents=entriesOf(c,col);
+  const own=col.owned[key]||(col.owned[key]={}); let on=false;
+  if(act==='tog'){ if(k==='base'){ const want=!isOwned(own,'base'); ['base','normal','holo','firstEdition','wPromo'].forEach(x=>delete own[x]); if(want){ own.base=true; on=true; } } else { own[k]=!own[k]; on=own[k]; } }
+  if(act==='all'){ if(ents.every(e=>isOwned(own,e))) col.owned[key]={}; else { ents.forEach(e=>own[e]=true); on=true; } }
+  if(!Object.values(col.owned[key]||{}).some(Boolean)) delete col.owned[key];
+  if(on){ col.log=[{k:key,t:Date.now()},...(col.log||[]).filter(x=>x.k!==key)].slice(0,30);
+    if(col.wish[key] && ents.every(e=>isOwned(col.owned[key],e))) delete col.wish[key]; }
+  const after=paintStats(col,datas), p0=before.total?before.have/before.total:0, p1=after.total?after.have/after.total:0;
+  if(on){ sfx('on',p1*500); buzz(8); if(originEl){ const [x,y]=centerOf(originEl); burst(x,y,act==='all'?28:14,act==='all'?1:.7); } }
+  else sfx('off');
+  if(after.have>before.have){
+    if(after.total && after.have===after.total) bigWin(`${col.name} ist komplett!`, `${after.total} Einträge gesammelt, Wert ${eur(after.vHave)}. Zeit für das nächste Masterset.`, '100 %');
+    else {
+      for(const m of [25,50,75]) if(p0*100<m && p1*100>=m){ toast(`${m} % geschafft: ${col.name}`); sfx('mile'); rain(90); }
+      if(col.sources.length>1) datas.forEach((d,i)=>{ const a=before.per[i], b=after.per[i]; if(b.total && b.have===b.total && a.have<a.total){ toast(`${LANG_INFO[col.sources[i].lang]?.[0]||''}: ${d.set.name} komplett!`); sfx('mile'); rain(110); } });
+    }
+  }
+  renderStrips(col,datas);
+  return on;
+}
+function toggleWish(col,datas,c){ const k=ownKey(c); if(col.wish[k]) delete col.wish[k]; else { col.wish[k]=true; sfx('place'); buzz(6); } paintStats(col,datas); saveM(); }
+
+/* ----- Karten-Lupe ----- */
+function openInspect(key){ inspectList = msVisible.includes(key) ? msVisible : [key]; inspectIdx=inspectList.indexOf(key); $('#inspect').hidden=false; paintInspect(true); sfx('flip'); }
+function closeInspect(){ $('#inspect').hidden=true; }
+function paintInspect(enter){
+  const col=M.collections[M.active], c=msIndex.get(inspectList[inspectIdx]); if(!c||!col){ closeInspect(); return; }
+  const img=$('#inImg'); img.src=c.image?c.image+'/high.webp':''; img.alt=c.name;
+  const card=$('#inCard'); card.classList.remove('enter'); if(enter){ void card.offsetWidth; card.classList.add('enter'); }
+  const k=ownKey(c), own=col.owned[k], ents=entriesOf(c,col), alt=c.dexId?.[0]&&msDexName.get(c.dexId[0]);
+  $('#inInfo').innerHTML=`<h3>${lgBadge(c.lang)} ${esc(c.name)}</h3>
+    <div class="meta">${[c._set, 'Nr. '+c.localId, c.rarity, alt&&alt!==c.name?alt:null].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="vars">${ents.map(e=>`<button data-in="tog" data-k="${e}" aria-pressed="${isOwned(own,e)}">${VAR_LABEL[e]}<span>${eur(priceOf(c,e))}</span></button>`).join('')}</div>
+    <div class="row"><a href="${esc(cmLink(c))}" target="_blank" rel="noopener">Auf Cardmarket ansehen ↗</a><button class="heart" data-in="wish" aria-pressed="${!!col.wish[k]}" style="display:flex;gap:5px;align-items:center;font-size:12.5px;font-weight:600"><svg><use href="#i-heart"/></svg>Wunschliste</button></div>
+    <div class="row"><span class="hint">${inspectIdx+1} / ${inspectList.length}</span><button class="btn small" data-in="close">Schließen</button></div>`;
+  document.querySelector('[data-in=prev]').disabled=inspectIdx<=0; document.querySelector('[data-in=next]').disabled=inspectIdx>=inspectList.length-1;
+}
+function stepInspect(d){ const n=inspectIdx+d; if(n<0||n>=inspectList.length) return; inspectIdx=n; paintInspect(true); sfx('flip'); }
+
+/* ----- Editor: Masterset aus mehreren Sprachen ----- */
+function startEdit(id){ const col=id&&M.collections[id]; msEdit={id:id||null, name:col?col.name:'', sources:col?col.sources.map(s=>({...s})):[{lang:S.lang||'de',setId:''}], armed:false}; renderMasters(); }
+function renderEditor(){
+  const e=msEdit, used=new Set(e.sources.map(s=>s.lang));
+  const quick=['de','ja','zh-tw','zh-cn','en'].filter(l=>!used.has(l)).map(l=>`<button class="btn small" data-ed="addlang" data-l="${l}">+ ${esc(LANG_INFO[l][0])}</button>`).join('');
+  $('#msMain').innerHTML=`<div class="editor">
+    <h2>${e.id?'Masterset bearbeiten':'Neues Masterset'}</h2>
+    <div><label class="lbl" for="edName">Name</label><input type="text" id="edName" value="${esc(e.name)}" placeholder="z. B. 151 in DE, JA und ZH" style="width:100%;margin-top:6px"></div>
+    <div><label class="lbl">Sprachen und Sets</label>
+      <p class="hint" style="margin:4px 0 10px">Wähle für jede Sprache das passende Set. Dasselbe Set hat je Sprache ein eigenes Kürzel: „151“ ist auf Deutsch sv03.5 und auf Japanisch SV2a. Die Ansicht „Nach Pokémon“ stellt die Sprachversionen später nebeneinander.</p>
+      <div id="edRows" style="display:flex;flex-direction:column;gap:8px">${e.sources.map((s,i)=>`<div class="ed-row" data-i="${i}"><select class="full lsel" data-ed="lang" aria-label="Sprache">${Object.entries(LANG_INFO).map(([k,v])=>`<option value="${k}" ${k===s.lang?'selected':''}>${v[1]} · ${esc(v[0])}</option>`).join('')}</select><select class="full" data-ed="set" aria-label="Set"><option value="">Sets werden geladen …</option></select><button class="x" data-ed="rm" aria-label="Zeile entfernen" ${e.sources.length<2?'disabled':''}>✕</button></div>`).join('')}</div>
+      <div class="row" style="margin-top:10px">${quick}<button class="btn small" data-ed="add">+ Andere Sprache</button></div>
+    </div>
+    <div class="row"><button class="btn primary" data-ed="save">${e.id?'Speichern':'Masterset anlegen'}</button><button class="btn" data-ed="cancel">Abbrechen</button>${e.id?`<button class="btn" data-ed="del" style="margin-left:auto;color:var(--warn)">${e.armed?'Wirklich löschen? Nochmal klicken':'Masterset löschen'}</button>`:''}</div>
+  </div>`;
+  e.sources.forEach((s,i)=>fillSetSelect(i));
+}
+async function fillSetSelect(i){
+  const s=msEdit?.sources[i], sel=document.querySelector(`.ed-row[data-i="${i}"] [data-ed=set]`); if(!s||!sel) return; const lang=s.lang;
+  try{ const sets=[...await setsFor(lang)].reverse(); if(!msEdit||msEdit.sources[i]?.lang!==lang||!sel.isConnected) return;
+    sel.innerHTML='<option value="">Set wählen …</option>'+sets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.id)}${x.cardCount?.total?` (${x.cardCount.total})`:''}</option>`).join(''); sel.value=s.setId||''; }
+  catch(err){ if(sel.isConnected) sel.innerHTML='<option value="">Sets nicht erreichbar – Internet prüfen</option>'; }
+}
+async function saveEdit(){
+  const e=msEdit, uniq=[];
+  e.sources.filter(s=>s.setId).forEach(s=>{ if(!uniq.some(u=>u.lang===s.lang&&u.setId===s.setId)) uniq.push({lang:s.lang,setId:s.setId}); });
+  if(!uniq.length){ toast('Wähle mindestens ein Set aus'); return; }
+  for(const s of uniq){ const list=await setsFor(s.lang).catch(()=>[]); const info=list.find(x=>x.id===s.setId); s.name=info?.name||s.setId; s.logo=info?.logo||null; }
+  const name=(e.name||'').trim()||uniq.map(s=>s.name).filter((v,i,a)=>a.indexOf(v)===i).join(' / ');
+  if(e.id && M.collections[e.id]){ const col=M.collections[e.id]; col.name=name; col.sources=uniq; col.stats=null; M.active=col.id; }
+  else { const id=uid(); M.collections[id]={id,name,sources:uniq,reverse:true,variants:false,secrets:true,owned:{},wish:{},log:[],stats:null}; M.order.push(id); M.active=id; }
+  msEdit=null; msSrc='all'; saveM(); sfx('mile'); renderMasters();
+}
+
 function setView(v){
   M.view=v; saveM();
   document.body.classList.toggle('mode-masters',v==='masters');
@@ -864,36 +1267,67 @@ function setView(v){
 }
 function bindMasters(){
   document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-  $('#msCmLang').innerHTML=Object.entries(CM_LANG).map(([k,[,l]])=>`<option value="${k}">${l}</option>`).join('');
+  $('#msCmLang').innerHTML='<option value="auto">Sprache der Karte</option>'+Object.entries(LANG_INFO).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
   $('#msPriceRef').onchange=e=>{ M.priceRef=e.target.value; saveM(); renderMasters(); };
   $('#msCmLang').onchange=e=>{ M.cmLang=e.target.value; saveM(); renderMasters(); };
-  $('#msAddBtn').onclick=()=>{ const id=$('#msAddSel').value; if(!id){ toast('Bitte zuerst ein Set wählen'); return; }
-    if(!M.sets[id]){ const s=(setsCache[S.lang]||[]).find(x=>x.id===id)||{name:id}; M.sets[id]={name:s.name, logo:s.logo||null, reverse:true, variants:false, secrets:true, owned:{}, stats:null}; M.order.push(id); }
-    M.active=id; saveM(); renderMasters(); };
-  $('#msList').onclick=e=>{ const b=e.target.closest('[data-set]'); if(b){ M.active=b.dataset.set; saveM(); renderMasters(); } };
+  $('#msNewBtn').onclick=()=>startEdit(null);
+  $('#msList').onclick=e=>{ const b=e.target.closest('[data-col]'); if(!b) return; msEdit=null; M.active=b.dataset.col; msSrc='all'; saveM(); sfx('flip'); renderMasters(); if(isPhone()) $('#msMain').scrollIntoView({behavior:reduceMotion?'auto':'smooth'}); };
   const main=$('#msMain');
   main.onclick=async e=>{
-    const b=e.target.closest('[data-ms]'); if(!b) return; const act=b.dataset.ms, id=M.active, cfg=M.sets[id], data=msData[msKey(id)];
+    const ed=e.target.closest('[data-ed]');
+    if(ed && msEdit){ const a=ed.dataset.ed, row=ed.closest('.ed-row'), i=row?+row.dataset.i:-1;
+      if(a==='add'){ msEdit.sources.push({lang:Object.keys(LANG_INFO).find(l=>!msEdit.sources.some(s=>s.lang===l))||'en',setId:''}); renderEditor(); }
+      if(a==='addlang'){ msEdit.sources.push({lang:ed.dataset.l,setId:''}); renderEditor(); }
+      if(a==='rm' && msEdit.sources.length>1){ msEdit.sources.splice(i,1); renderEditor(); }
+      if(a==='cancel'){ msEdit=null; renderMasters(); }
+      if(a==='save'){ ed.disabled=true; await saveEdit(); }
+      if(a==='del'){ if(!msEdit.armed){ msEdit.armed=true; renderEditor(); return; } delete M.collections[msEdit.id]; M.order=M.order.filter(x=>x!==msEdit.id); M.active=M.order[0]||null; msEdit=null; saveM(); renderMasters(); }
+      return; }
+    const b=e.target.closest('[data-ms]'); if(!b) return; const act=b.dataset.ms;
+    if(act==='new'){ startEdit(null); return; }
+    const col=M.collections[M.active]; if(!col) return; const datas=colDatas(col);
     if(act==='retry'){ renderMasters(); return; }
-    if(act==='refresh'){ delete msData[msKey(id)]; b.disabled=true; try{ await loadSetData(id,true); toast('Preise aktualisiert'); }catch(err){ toast('Aktualisieren fehlgeschlagen'); } renderMasters(); return; }
-    if(act==='untrack'){ if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Wirklich entfernen? Klick nochmal'; b.style.color='var(--warn)'; return; }
-      delete M.sets[id]; M.order=M.order.filter(x=>x!==id); M.active=M.order[0]||null; saveM(); renderMasters(); return; }
-    if(act==='filter'){ msFilter=b.dataset.v; main.querySelectorAll('[data-ms=filter]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===msFilter)); renderMsGrid(data,cfg); return; }
-    const tile=b.closest('.mc'); if(!tile||!data) return; const c=data.cards.find(x=>x.id===tile.dataset.id); const own=cfg.owned[c.id]||(cfg.owned[c.id]={}); const ents=entriesOf(c,cfg);
-    if(act==='tog'){ const k=b.dataset.k; if(k==='base'){ const on=!isOwned(own,'base'); ['base','normal','holo','firstEdition','wPromo'].forEach(x=>delete own[x]); if(on) own.base=true; } else own[k]=!own[k]; }
-    if(act==='all'){ const full=ents.every(k=>isOwned(own,k)); if(full) cfg.owned[c.id]={}; else ents.forEach(k=>own[k]=true); }
-    if(!Object.values(cfg.owned[c.id]||{}).some(Boolean)) delete cfg.owned[c.id];
-    tile.outerHTML=tileHTML(c,cfg); $('#msStats').innerHTML=msStatsHTML(data,cfg); renderMsSide(); saveM();
+    if(act==='edit'){ startEdit(col.id); return; }
+    if(act==='refresh'){ msForce=true; renderMasters(); return; }
+    if(!datas) return;
+    if(act==='filter'||act==='src'||act==='group'){
+      if(act==='filter') msFilter=b.dataset.v; if(act==='src') msSrc=b.dataset.v; if(act==='group'){ M.group=b.dataset.v; saveM(); }
+      b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderMsGrid(col,datas); return; }
+    const key=b.dataset.key||b.closest('.mc')?.dataset.key; const c=msIndex.get(key); if(!c) return;
+    if(act==='zoom'){ openInspect(key); return; }
+    if(act==='wish'){ toggleWish(col,datas,c); refreshTile(c,col); return; }
+    if(act==='tog'||act==='all'){ const origin=b.closest('.mc')?.querySelector('.ph')||b; const on=toggleEntry(col,datas,c,act,b.dataset.k,origin); refreshTile(c,col,on); }
   };
   main.onchange=e=>{
-    const cfg=M.sets[M.active], data=msData[msKey(M.active)]; if(!cfg) return;
+    if(msEdit){ const row=e.target.closest('.ed-row'); if(!row) return; const i=+row.dataset.i, s=msEdit.sources[i];
+      if(e.target.dataset.ed==='lang'){ s.lang=e.target.value; s.setId=''; fillSetSelect(i); }
+      if(e.target.dataset.ed==='set'){ s.setId=e.target.value; }
+      return; }
+    const col=M.collections[M.active], datas=col&&colDatas(col); if(!datas) return;
     const f=e.target.dataset.cfg;
-    if(f){ cfg[f]=e.target.checked;
-      if(f==='variants' && cfg.variants && data) data.cards.forEach(c=>{ const o=cfg.owned[c.id]; if(o&&o.base){ const first=entriesOf(c,cfg)[0]; if(first!=='base'){ o[first]=true; delete o.base; } } });
+    if(f){ col[f]=e.target.checked;
+      if(f==='variants' && col.variants) datas.forEach(d=>d.cards.forEach(c=>{ const o=col.owned[ownKey(c)]; if(o&&o.base){ const first=entriesOf(c,col)[0]; if(first!=='base'){ o[first]=true; delete o.base; } } }));
       saveM(); renderMasters(); return; }
-    if(e.target.id==='msSort'){ msSort=e.target.value; renderMsGrid(data,cfg); }
+    if(e.target.id==='msSort'){ msSort=e.target.value; renderMsGrid(col,datas); }
   };
-  main.oninput=e=>{ if(e.target.id==='msQ'){ msQuery=e.target.value.trim(); renderMsGrid(msData[msKey(M.active)],M.sets[M.active]); } };
+  main.oninput=e=>{
+    if(msEdit && e.target.id==='edName'){ msEdit.name=e.target.value; return; }
+    if(e.target.id==='msQ'){ msQuery=e.target.value.trim(); const col=M.collections[M.active], d=col&&colDatas(col); if(d) renderMsGrid(col,d); }
+  };
+  // Lupe
+  const ins=$('#inspect');
+  ins.onclick=e=>{ const b=e.target.closest('[data-in]'); if(!b) return; const a=b.dataset.in;
+    if(a==='close'){ closeInspect(); return; } if(a==='prev'){ stepInspect(-1); return; } if(a==='next'){ stepInspect(1); return; }
+    const col=M.collections[M.active], datas=col&&colDatas(col), c=msIndex.get(inspectList[inspectIdx]); if(!datas||!c) return;
+    if(a==='tog'){ const on=toggleEntry(col,datas,c,'tog',b.dataset.k,$('#inCard')); refreshTile(c,col,on); paintInspect(false); }
+    if(a==='wish'){ toggleWish(col,datas,c); refreshTile(c,col); paintInspect(false); } };
+  let sw=null;
+  ins.addEventListener('touchstart',e=>{ sw={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; },{passive:true});
+  ins.addEventListener('touchend',e=>{ if(!sw) return; const t=e.changedTouches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y; if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)&&Date.now()-sw.t<600) stepInspect(dx<0?1:-1); sw=null; },{passive:true});
+  document.addEventListener('keydown',e=>{ if($('#inspect').hidden) return; const k={Escape:()=>closeInspect(),ArrowRight:()=>stepInspect(1),ArrowLeft:()=>stepInspect(-1)}[e.key]; if(k){ e.preventDefault(); e.stopImmediatePropagation(); k(); } },true);
+  $('#bwClose').onclick=()=>{ $('#bigWin').hidden=true; };
+  $('#soundBtn').onclick=()=>{ M.sound=!M.sound; saveM(); updateSoundBtn(); if(M.sound) sfx('place'); };
+  bindTilt(); addEventListener('resize',sizeFx); sizeFx(); updateSoundBtn();
 }
 
 /* ---------- tabs ---------- */
@@ -956,7 +1390,7 @@ function bind(){
     const slot=e.target.closest('.slot'); if(!slot) return;
     const p=+slot.dataset.p, i=+slot.dataset.i, act=e.target.closest('[data-act]')?.dataset.act;
     if(act==='del'){ S.pages[p].slots[i]=null; commit(); return; }
-    if(act==='own'){ const c=S.pages[p].slots[i]; c.owned=!c.owned; commit(); return; }
+    if(act==='own'){ const c=S.pages[p].slots[i]; c.owned=!c.owned; if(c.owned){ sfx('on'); buzz(8); const [x,y]=centerOf(slot); burst(x,y,14,.7); } else sfx('off'); commit(); return; }
     sel = sel&&sel.p===p&&sel.i===i ? null : {p,i}; renderSpread();
   };
   spread.ondragstart=e=>{ const s=e.target.closest('.slot'); if(!s||pick) return; e.dataTransfer.setData('text/plain','slot:'+s.dataset.p+','+s.dataset.i); e.dataTransfer.effectAllowed='move'; };
@@ -1024,7 +1458,7 @@ function bind(){
     try{ const f=new File([json],name,{type:'application/json'}); if(isPhone()&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); return; } }catch(e){ if(e.name==='AbortError') return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
   $('#importBtn').onclick=()=>$('#importFile').click();
-  $('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.pages)) throw 0; S=Object.assign({gap:3,spine:30,lang:'de',arts:[],spread:0},d); if(d.masters&&d.masters.sets){ M=Object.assign({sets:{},order:[],active:null,priceRef:'low',cmLang:'de'},d.masters,{view:M.view}); saveM(); if(M.view==='masters') renderMasters(); } delete S.masters; blobCache.clear(); sel=null; activeArt=null; normalize(); commit(); toast('Binder importiert'); }catch(_){ toast('Datei ist kein Binderplaner-Export'); } e.target.value=''; };
+  $('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.pages)) throw 0; S=Object.assign({gap:3,spine:30,lang:'de',arts:[],spread:0},d); if(d.masters){ const v=M.view; adoptMasters(d.masters); M.view=v; saveM(); if(M.view==='masters') renderMasters(); } delete S.masters; blobCache.clear(); sel=null; activeArt=null; normalize(); commit(); toast('Binder importiert'); }catch(_){ toast('Datei ist kein Binderplaner-Export'); } e.target.value=''; };
 
   // print
   $('#printBtn').onclick=()=>{ $('#skipCards').checked=S.skipCards; $('#cutLines').checked=S.cutLines; buildPrint(); $('#printModal').hidden=false; };
@@ -1036,12 +1470,42 @@ function bind(){
   new ResizeObserver(()=>renderSpread()).observe($('#stage'));
 }
 
+/* ---------- Web-App (PWA) ---------- */
+function initPWA(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const hosted = location.protocol === 'https:' || location.hostname === 'localhost';
+  // Offline-Fähigkeit
+  if(hosted && 'serviceWorker' in navigator){
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadController) toast('Update geladen – wird beim nächsten Start aktiv'); });
+  }
+  // Gespeicherte Daten vor automatischem Löschen schützen
+  try{ navigator.storage?.persist?.(); }catch(e){}
+  // Online/Offline
+  const net=()=>{ document.body.classList.toggle('offline',!navigator.onLine); };
+  addEventListener('online',()=>{ net(); toast('Wieder online'); }); addEventListener('offline',()=>{ net(); toast('Offline – Binder funktioniert, Suche und Preise brauchen Internet'); }); net();
+  // Installieren: Android/Chrome/Edge über Systemdialog
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; $('#installBtn').hidden=false; });
+  $('#installBtn').onclick=async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice.catch(()=>{}); deferred=null; $('#installBtn').hidden=true; };
+  addEventListener('appinstalled',()=>{ $('#installBtn').hidden=true; toast('Binderplaner installiert'); });
+  // Installieren: iPhone/iPad-Hinweis (Safari kann das nicht per Knopf)
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  let dismissed=false; try{ dismissed=localStorage.getItem('bp_install_hint')==='1'; }catch(e){}
+  if(hosted && ios && !standalone && !dismissed) setTimeout(()=>{ $('#installBar').hidden=false; },1500);
+  $('#installClose').onclick=()=>{ $('#installBar').hidden=true; try{ localStorage.setItem('bp_install_hint','1'); }catch(e){} };
+  // Shortcuts vom Homescreen-Symbol (#suche, #mastersets)
+  const route=()=>{ const h=location.hash.slice(1); if(h==='suche') showM('cards'); else if(h==='mastersets') showM('masters'); else if(h==='binder') showM('binder'); };
+  addEventListener('hashchange',route); route();
+}
+
 (async function init(){
   const saved=await store.get('state');
   if(saved && Array.isArray(saved.pages)){ S=saved; normalize(); } else defaultState();
-  const m=await store.get('masters'); if(m&&m.sets) M=Object.assign(M,m);
+  adoptMasters(await store.get('masters'));
   document.body.dataset.m = M.view==='masters' ? 'masters' : 'binder';
-  bind(); bindMasters(); $('#langSel').value=S.lang; renderAll(); setView(M.view||'binder');
+  bind(); bindMasters(); $('#langSel').value=S.lang; renderAll(); setView(M.view||'binder'); initPWA();
   await loadSets(); loadArtists(); loadRarities();
   if(!saved){ $('#q').value='Pikachu'; search(); }
 })();
