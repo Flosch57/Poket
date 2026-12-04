@@ -1,7 +1,7 @@
 // Binderplaner – Service Worker
 // App-Dateien offline verfügbar, Kartenbilder werden zwischengespeichert,
 // Kartendaten kommen frisch aus dem Netz (bei Funkloch aus dem Zwischenspeicher).
-const VERSION = 'bp-3';
+const VERSION = 'bp-5';
 const SHELL = `${VERSION}-shell`, API = 'bp-api', IMG = 'bp-img';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MAX_IMG = 400, MAX_API = 300;
