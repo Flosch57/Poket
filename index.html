@@ -693,6 +693,10 @@ textarea:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent)
   .hero-actions{justify-content:center}
   .thumb{width:68px}
 }
+
+/* Langes Drücken: kein Bild-Kontextmenü, keine Textauswahl */
+.mc .ph,.mb-cell,.thumb,#spread .slot,.res,.mc .ph img,.mb-cell img,.thumb img,.slot img,.res img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#plDet b{color:var(--ink)}
 @media print{
   @page{size:A4;margin:0}
   html,body{height:auto;background:#fff}
@@ -982,7 +986,7 @@ function renderSpread(){
       if(lastPlaced && lastPlaced.p===p && lastPlaced.i===i) cls+=' pop';
       if(pick && pick.start && inPick(gc,r)) cls+=' picking';
       if(card && S.dimMissing && !card.owned) cls+=' missing';
-      html+=`<div class="${cls}" data-p="${p}" data-i="${i}" data-gc="${gc}" data-r="${r}" ${card&&!pick?'draggable="true"':''}>`+
+      html+=`<div class="${cls}" data-p="${p}" data-i="${i}" data-gc="${gc}" data-r="${r}" ${card&&!pick&&!COARSE?'draggable="true"':''}>`+
         (layers||card?'':`<span class="num">${i+1}</span>`)+layers+
         (card?`<img class="card" src="${esc(cardSrc(card,u*CW>150?'high':'low'))}" alt="${esc(card.name)}" draggable="false" loading="lazy">`+
           `<div class="acts"><button data-act="own" class="${card.owned?'on':''}" title="${card.owned?'Vorhanden':'Als vorhanden markieren'}">✓</button><button data-act="del" title="Karte entfernen">✕</button></div>`+
@@ -1121,7 +1125,7 @@ async function search(more){
       }
     }
     const withImg=cards.filter(c=>c.image);
-    results=results.concat(withImg.map(c=>({id:c.id, name:c.name, localId:c.localId, img:c.image, setName:setName||setNameOf(c.id), artist:L.artist||undefined, rarity:L.rarity?rarityLabel(L.rarity):undefined})));
+    results=results.concat(withImg.map(c=>({id:c.id, name:c.name, localId:c.localId, img:c.image, lang:S.lang, setName:setName||setNameOf(c.id), artist:L.artist||undefined, rarity:L.rarity?rarityLabel(L.rarity):undefined})));
     lastMissing+=cards.length-withImg.length;
     const what=[L.q&&`„${L.q}“`, L.artist&&`Artist ${L.artist}`, L.set&&(setName||setNameOf(L.set+'-x')), L.rarity&&rarityLabel(L.rarity)].filter(Boolean).join(' · ');
     status(results.length ? `${results.length} Karten für ${what}${lastMissing?` · ${lastMissing} ohne Bild in dieser Sprache`:''}` : (lastMissing?'Treffer haben in dieser Sprache keine Bilder. Versuch es auf English.':`Keine Treffer für ${what}.`));
@@ -1130,7 +1134,7 @@ async function search(more){
   }catch(e){ renderResults(); status('Suche fehlgeschlagen ('+e.message+'). Prüfe die Internetverbindung.',true); }
 }
 function renderResults(){
-  $('#results').innerHTML=results.map((c,k)=>`<button class="res" data-k="${k}" draggable="true" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}"><div class="ph tilt"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false"></div><span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`).join('');
+  $('#results').innerHTML=results.map((c,k)=>`<button class="res" data-k="${k}" draggable="${!COARSE}" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}"><div class="ph tilt"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false"></div><span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`).join('');
 }
 
 /* ---------- placing ---------- */
@@ -1308,7 +1312,7 @@ async function loadSetData(lang,id,force){
       msLoading.done=++done; updateLoading(); } };
     await Promise.all(Array.from({length:6},worker));
     out.sort((a,b)=>String(a.localId).localeCompare(String(b.localId),undefined,{numeric:true}));
-    const data={fetched:Date.now(), lang, set:{id:set.id,name:set.name,logo:set.logo,releaseDate:set.releaseDate,serie:set.serie?.name,official:set.cardCount?.official,total:set.cardCount?.total}, cards:out};
+    const data={fetched:Date.now(), lang, set:{id:set.id,code:set.tcgOnline||null,name:set.name,logo:set.logo,releaseDate:set.releaseDate,serie:set.serie?.name,official:set.cardCount?.official,total:set.cardCount?.total}, cards:out};
     msData[key]=data; store.set(key,data); return data;
   }catch(e){ if(cached){ msData[key]=cached; toast('Keine Verbindung – zeige gespeicherte Daten'); return cached; } throw e; }
   finally{ msLoading=null; }
@@ -1332,8 +1336,25 @@ function priceOf(c,k){
   return null;
 }
 function searchName(c){ if(ASIAN.includes(c.lang) && c.dexId?.[0] && msDexName.has(c.dexId[0])) return msDexName.get(c.dexId[0]); return c.name; }
-function cmLink(c){ const code = M.cmLang==='auto' ? (LANG_INFO[c.lang]?.[2]||1) : (LANG_INFO[M.cmLang]?.[2]||1);
-  return `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent(searchName(c))}&language=${code}`; }
+/* Cardmarket benennt Karten „Englischer Name (KÜRZEL Nr.)“, z. B. „Charizard ex (OBF 125)“.
+   Die Suche nutzt deshalb den englischen Namen plus das offizielle Set-Kürzel. */
+const setIdOf = c => String(c.id).slice(0,String(c.id).lastIndexOf('-'));
+const dataOf = c => msData[srcKey(c.lang,setIdOf(c))];
+let msDexEn=new Map();
+const enSetCache={};
+function enSet(id){ return enSetCache[id] || (enSetCache[id]=apiL('en','/sets/'+encodeURIComponent(id)).catch(e=>{ delete enSetCache[id]; throw e; })); }
+async function ensureEn(d){
+  if(d.en) return false; const sid=d.set.id;
+  if(ASIAN.includes(d.lang)) d.en={code:sid,names:{}};
+  else { try{ const s=await enSet(sid); d.en={code:s.tcgOnline||null,names:Object.fromEntries((s.cards||[]).map(x=>[x.id,x.name]))}; }catch(e){ return false; } }
+  store.set(srcKey(d.lang,sid),d); return true;
+}
+function buildDexEn(datas){ msDexEn=new Map(); datas.forEach(d=>{ if(!d.en||ASIAN.includes(d.lang)) return; d.cards.forEach(c=>{ const x=c.dexId?.[0], n=d.en.names[c.id]; if(x&&n&&!msDexEn.has(x)) msDexEn.set(x,n); }); }); }
+function cmName(c){ const d=dataOf(c); return d?.en?.names?.[c.id] || (c.dexId?.[0] && msDexEn.get(c.dexId[0])) || searchName(c); }
+function cmCode(c){ const d=dataOf(c); return d?.en?.code || d?.set?.code || (ASIAN.includes(c.lang)?setIdOf(c):''); }
+function cmUrl(name,code,lang){ const n = M.cmLang==='auto' ? (LANG_INFO[lang]?.[2]||1) : (LANG_INFO[M.cmLang]?.[2]||1);
+  return `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent((name+' '+(code||'')).trim())}&language=${n}`; }
+function cmLink(c){ return cmUrl(cmName(c),cmCode(c),c.lang); }
 function cardsInScope(d,col){ if(col.secrets!==false || !d.set.official) return d.cards; return d.cards.filter(c=>{ const n=parseInt(c.localId,10); return isNaN(n) || n<=d.set.official; }); }
 function colStats(col,datas){
   let total=0,have=0,vHave=0,vMiss=0,noPrice=0,wishSum=0,wishN=0,dupN=0,dupV=0,paid=0,paidVal=0,hasPaid=false,graded=0; const per=[];
@@ -1431,7 +1452,8 @@ function renderCollection(col,datas){
   </div>
   <div id="msGrid"></div>`;
   $('#msSort').value=msSort;
-  paintStats(col,datas,true); renderStrips(col,datas); renderMsGrid(col,datas);
+  buildDexEn(datas); paintStats(col,datas,true); renderStrips(col,datas); renderMsGrid(col,datas);
+  Promise.all(datas.map(ensureEn)).then(r=>{ if(!r.some(Boolean) || M.collections[M.active]!==col) return; buildDexEn(datas); renderMsGrid(col,datas); if(!$('#inspect').hidden && !plainList) paintInspect(false); });
 }
 function paintStats(col,datas,first){
   const st=colStats(col,datas); col.stats={have:st.have,total:st.total,value:+st.vHave.toFixed(2)}; snapHistory(col,st); saveM();
@@ -1719,10 +1741,73 @@ async function collectionToBinder(col,datas){
   toast(`${list.length} Karten auf ${pages} Seiten verteilt`); sfx('mile'); rain(70);
 }
 
+/* ----- Langes Drücken ----- */
+const COARSE=matchMedia('(pointer: coarse)').matches;
+const LP_SEL='.mc .ph, .mb-cell, .thumb, #spread .slot, .res';
+function openFromElement(el){
+  if(el.matches('#spread .slot')){
+    const p=+el.dataset.p, i=+el.dataset.i; if(!S.pages[p]?.slots[i]) return false;
+    const list=[]; let idx=0;
+    [S.spread*2,S.spread*2+1].forEach(pp=>S.pages[pp]?.slots.forEach((c,ii)=>{ if(!c) return; if(pp===p&&ii===i) idx=list.length; list.push({...c,lang:c.lang||S.lang,where:`Binder: Seite ${pp+1} · Feld ${ii+1}`}); }));
+    openCardView(list,idx); return true; }
+  if(el.matches('.res')){ const k=+el.dataset.k; if(!results[k]) return false; openCardView(results.map(r=>({...r,lang:r.lang||S.lang})),k); return true; }
+  const key=el.dataset.key||el.closest('[data-key]')?.dataset.key; if(!key||!msIndex.has(key)) return false;
+  openInspect(key); return true;
+}
+function bindLongPress(){
+  let timer=null, start=null, target=null, fired=false;
+  const stop=()=>{ clearTimeout(timer); timer=null; };
+  document.addEventListener('pointerdown',e=>{
+    fired=false; if(e.button>0 || pick) return;
+    const el=e.target.closest(LP_SEL); if(!el || el.classList.contains('empty') || e.target.closest('.ibtn,.acts')) return;
+    target=el; start={x:e.clientX,y:e.clientY}; stop();
+    timer=setTimeout(()=>{ timer=null; if(target && openFromElement(target)){ fired=true; buzz(18); } }, 450);
+  },{passive:true});
+  document.addEventListener('pointermove',e=>{ if(timer && start && Math.hypot(e.clientX-start.x,e.clientY-start.y)>10) stop(); },{passive:true});
+  ['pointerup','pointercancel','dragstart'].forEach(t=>document.addEventListener(t,stop,{passive:true,capture:true}));
+  addEventListener('scroll',stop,{passive:true,capture:true});
+  document.addEventListener('click',e=>{ if(fired){ fired=false; e.preventDefault(); e.stopPropagation(); } },true);
+  document.addEventListener('contextmenu',e=>{ const el=e.target.closest(LP_SEL); if(!el||el.classList.contains('empty')) return; e.preventDefault(); if(!fired && openFromElement(el)){ fired=true; stop(); } });
+}
+
 /* ----- Karten-Lupe ----- */
-function openInspect(key){ inspectList = msVisible.includes(key) ? msVisible : [key]; inspectIdx=inspectList.indexOf(key); $('#inspect').hidden=false; paintInspect(true); sfx('flip'); }
-function closeInspect(){ $('#inspect').hidden=true; }
+function openInspect(key){ plainList=null; inspectList = msVisible.includes(key) ? msVisible : [key]; inspectIdx=inspectList.indexOf(key); $('#inspect').hidden=false; paintInspect(true); sfx('flip'); }
+function closeInspect(){ $('#inspect').hidden=true; plainList=null; }
+let plainList=null; const detCache={};
+function openCardView(list,idx){ plainList=list; inspectList=list.map((_,i)=>i); inspectIdx=idx; $('#inspect').hidden=false; paintInspect(true); sfx('flip'); }
+function cardDetails(c){
+  const lang=c.lang||S.lang, key=lang+'|'+c.id;
+  return detCache[key] || (detCache[key]=(async()=>{
+    const det=await apiL(lang,'/cards/'+encodeURIComponent(c.id)).catch(()=>null);
+    const sid=det?.set?.id || setIdOf(c); let enName=null, code=null;
+    if(ASIAN.includes(lang)) code=sid;
+    else { const s=await enSet(sid).catch(()=>null); code=s?.tcgOnline||null; enName=s?.cards?.find(x=>x.id===c.id)?.name||null; }
+    return {det, enName:enName||(lang==='en'?det?.name:null), code};
+  })().catch(()=>{ delete detCache[key]; return null; }));
+}
+function paintPlain(enter){
+  const c=plainList[inspectIdx]; if(!c){ closeInspect(); return; }
+  const img=$('#inImg'); img.src=c.custom?c.img:(c.img?c.img+'/high.webp':''); img.alt=c.name;
+  const card=$('#inCard'); card.classList.remove('enter'); if(enter){ void card.offsetWidth; card.classList.add('enter'); }
+  const lang=c.lang||S.lang;
+  $('#inInfo').innerHTML=`<h3>${c.custom?'':lgBadge(lang)} ${esc(c.name)}</h3>
+    <div class="meta">${[c.setName, c.localId&&('Nr. '+c.localId), c.where].filter(Boolean).map(esc).join(' · ')}</div>
+    <div id="plDet" class="hint" style="margin:0">${c.custom?'Eigenes Kartenbild':'Lade Details und Preise …'}</div>
+    ${c.custom?'':`<div class="row"><a id="plCm" href="${esc(cmUrl(c.name,'',lang))}" target="_blank" rel="noopener">Auf Cardmarket ansehen ↗</a></div>`}
+    <div class="row"><span class="hint">${inspectIdx+1} / ${plainList.length}</span><button class="btn small" data-in="close">Schließen</button></div>`;
+  document.querySelector('[data-in=prev]').disabled=inspectIdx<=0; document.querySelector('[data-in=next]').disabled=inspectIdx>=plainList.length-1;
+  if(c.custom||!c.id) return;
+  cardDetails(c).then(info=>{
+    if(!plainList || plainList[inspectIdx]!==c) return; const el=$('#plDet'); if(!el) return;
+    if(!info){ el.textContent='Details sind gerade nicht erreichbar.'; return; }
+    const d=info.det, p=d?.pricing?.cardmarket, f=v=>typeof v==='number'&&v>0?eur(v):'–';
+    el.innerHTML=[d?.rarity&&`Seltenheit: <b>${esc(d.rarity)}</b>`, d?.illustrator&&`Artist: <b>${esc(d.illustrator)}</b>`,
+      p?`Cardmarket: ab <b>${f(p.low)}</b> · Trend <b>${f(p.trend)}</b> · Ø 30 Tage <b>${f(p.avg30)}</b>${p['low-holo']>0?` · Reverse ab <b>${f(p['low-holo'])}</b>`:''}`:'Kein Cardmarket-Preis vorhanden.'].filter(Boolean).join('<br>');
+    const a=$('#plCm'); if(a) a.href=cmUrl(info.enName||c.name, info.code, lang);
+  });
+}
 function paintInspect(enter){
+  if(plainList){ paintPlain(enter); return; }
   const col=M.collections[M.active], c=msIndex.get(inspectList[inspectIdx]); if(!c||!col){ closeInspect(); return; }
   const img=$('#inImg'); img.src=c.image?c.image+'/high.webp':''; img.alt=c.name;
   const card=$('#inCard'); card.classList.remove('enter'); if(enter){ void card.offsetWidth; card.classList.add('enter'); }
@@ -1743,7 +1828,7 @@ function paintInspect(enter){
     <div class="row"><span class="hint">${inspectIdx+1} / ${inspectList.length}</span><button class="btn small" data-in="close">Schließen</button></div>`;
   document.querySelector('[data-in=prev]').disabled=inspectIdx<=0; document.querySelector('[data-in=next]').disabled=inspectIdx>=inspectList.length-1;
 }
-function stepInspect(d){ const n=inspectIdx+d; if(n<0||n>=inspectList.length) return; inspectIdx=n; paintInspect(true); sfx('flip'); }
+function stepInspect(d){ const n=inspectIdx+d; if(n<0||n>=(plainList?plainList.length:inspectList.length)) return; inspectIdx=n; paintInspect(true); sfx('flip'); }
 
 /* ----- Editor: Masterset aus mehreren Sprachen ----- */
 function startEdit(id){ const col=id&&M.collections[id]; msEdit={id:id||null, name:col?col.name:'', sources:col?col.sources.map(s=>({...s})):[{lang:S.lang||'de',setId:''}], armed:false}; renderMasters(); }
@@ -1866,6 +1951,7 @@ function bindMasters(){
   $('#sheet').onclick=e=>{ const b=e.target.closest('[data-sh]'); if(!b) return; if(b.dataset.sh==='close'){ closeSheet(); return; } if(sheetHandler) sheetHandler(b.dataset.sh,b); };
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#sheet').hidden) closeSheet(); });
   $('#soundBtn').onclick=()=>{ M.sound=!M.sound; saveM(); updateSoundBtn(); if(M.sound) sfx('place'); };
+  bindLongPress();
   bindTilt(); addEventListener('resize',()=>{ sizeFx(); updTitle(); }); sizeFx(); updateSoundBtn();
 }
 
