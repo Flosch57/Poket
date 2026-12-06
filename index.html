@@ -869,6 +869,44 @@ span.bv-cell.bv-empty{opacity:.35;cursor:default}
   .bv-spread{padding:calc(var(--u)*5)}
 }
 
+
+/* ===== Statusleiste & Liste ===== */
+header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.pm-head{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+#pane-list{gap:14px}
+.lstats{display:flex;flex-direction:column;gap:6px}
+.lstats:empty{display:none}
+.lbig{display:flex;align-items:baseline;gap:8px}
+.lbig b{font:700 30px/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.lbig span{color:var(--muted);font-size:14px}
+.lstats .pbar{height:6px;margin:0}
+.lsmall{font-size:12.5px;color:var(--muted)}
+.ltools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ltools .chips{flex-wrap:nowrap}
+#listBody{display:flex;flex-direction:column;gap:18px}
+.lgroup{display:flex;flex-direction:column}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--muted);padding:0 4px 6px;text-transform:none}
+.lhead span{font-variant-numeric:tabular-nums}
+.lgroup{background:none}
+.lgroup>.lrow{background:var(--panel)}
+.lgroup>.lrow:nth-child(2){border-radius:14px 14px 0 0}
+.lgroup>.lrow:last-child{border-radius:0 0 14px 14px}
+.lgroup>.lrow:nth-child(2):last-child{border-radius:14px}
+.lrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:8px 10px 8px 10px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lrow+.lrow::before{content:"";position:absolute;top:0;left:58px;right:0;height:.5px;background:var(--line)}
+.lrow:active{background:var(--fill)!important}
+.lthumb{width:36px;aspect-ratio:63/88;border-radius:4px;overflow:hidden;background:var(--fill);display:block}
+.lthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lmain{min-width:0;display:flex;flex-direction:column;gap:1px}
+.lmain b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmain small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpos{font:500 12px var(--f-mono);color:var(--muted)}
+.lcheck{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--fill-2);background:none;color:transparent;display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .15s}
+.lcheck svg{width:16px;height:16px}
+.lcheck[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.lcheck:active{transform:scale(.88)}
+.lempty{text-align:center;padding:30px 10px}
+@media (max-width:700px){ #binderView aside #pane-list{padding-top:14px} }
 @media print{
   @page{size:A4;margin:0}
   html,body{height:auto;background:#fff}
@@ -994,9 +1032,9 @@ span.bv-cell.bv-empty{opacity:.35;cursor:default}
       </section>
 
       <section class="pane" id="pane-list" hidden>
-        <div class="stats" id="stats"></div>
-        <div class="row"><button class="btn small" id="copyList">Liste kopieren</button><span class="hint">Klick auf ✓ im Feld markiert eine Karte als vorhanden.</span></div>
-        <div style="overflow-x:auto"><table id="listTable"></table></div>
+        <div class="lstats" id="stats"></div>
+        <div class="ltools"><div class="chips" id="listFilter"><button data-lf="all" aria-pressed="true">Alle</button><button data-lf="need" aria-pressed="false">Fehlend</button><button data-lf="have" aria-pressed="false">Vorhanden</button></div><button class="btn small" id="copyList">Kopieren</button></div>
+        <div id="listBody"></div>
       </section>
     </aside>
 
@@ -1251,12 +1289,18 @@ function renderArts(){
 
 /* ---------- render: list ---------- */
 function allCards(){ const out=[]; S.pages.forEach((p,pi)=>p.slots.forEach((c,i)=>{ if(c) out.push({p:pi,i,c}); })); return out; }
+let listFilter='all';
 function renderList(){
-  const cards=allCards(), have=cards.filter(x=>x.c.owned).length, tiles=S.arts.reduce((n,a)=>n+a.w*a.h,0);
-  $('#stats').innerHTML=`<div><b>${cards.length}</b><small>Karten geplant</small></div><div><b>${have}</b><small>vorhanden</small></div><div><b>${cards.length-have}</b><small>fehlen</small></div><div><b>${tiles}</b><small>Art-Kacheln</small></div>`;
-  $('#listTable').innerHTML = cards.length ? `<tr><th>Seite</th><th>Feld</th><th>Karte</th><th>Set</th><th>Nr.</th><th>Artist</th><th>Seltenheit</th><th></th></tr>`+
-    cards.map(x=>`<tr><td class="mono">${x.p+1}</td><td class="mono">${x.i+1}</td><td>${esc(x.c.name)}</td><td>${esc(x.c.setName||'–')}</td><td class="mono">${esc(x.c.localId||'–')}</td><td>${esc(x.c.artist||'–')}</td><td>${esc(x.c.rarity||'–')}</td><td><span class="pill ${x.c.owned?'have':'need'}">${x.c.owned?'hab ich':'fehlt'}</span></td></tr>`).join('')
-    : `<tr><td class="hint">Noch keine Karten im Binder.</td></tr>`;
+  const cards=allCards(), have=cards.filter(x=>x.c.owned).length, tiles=S.arts.reduce((n,a)=>n+a.w*a.h,0), pct=cards.length?have/cards.length*100:0;
+  $('#stats').innerHTML = cards.length ? `<div class="lbig"><b>${have}</b><span>von ${cards.length} Karten vorhanden</span></div><div class="pbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="lsmall">${cards.length-have} fehlen${tiles?` · ${tiles} Art-Kacheln`:''}</div>` : '';
+  document.querySelectorAll('#listFilter [data-lf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lf===listFilter));
+  const shown=cards.filter(x=>listFilter==='all'||(listFilter==='have'?x.c.owned:!x.c.owned));
+  if(!cards.length){ $('#listBody').innerHTML='<p class="hint lempty">Noch keine Karten im Binder. Tippe im Binder auf ein leeres Fach, um eine Karte zu suchen.</p>'; return; }
+  if(!shown.length){ $('#listBody').innerHTML=`<p class="hint lempty">${listFilter==='have'?'Noch keine Karte als vorhanden markiert.':'Alles da – keine Karte fehlt.'}</p>`; return; }
+  const byPage=new Map(); shown.forEach(x=>{ if(!byPage.has(x.p)) byPage.set(x.p,[]); byPage.get(x.p).push(x); });
+  $('#listBody').innerHTML=[...byPage.entries()].map(([p,xs])=>{ const all=S.pages[p].slots.filter(Boolean), h=all.filter(c=>c.owned).length;
+    return `<section class="lgroup"><div class="lhead">Seite ${p+1}<span>${h}/${all.length}</span></div>${xs.map(x=>{ const c=x.c, meta=[c.setName,c.localId,c.rarity].filter(Boolean).map(esc).join(' · ');
+      return `<div class="lrow" data-p="${x.p}" data-i="${x.i}"><span class="lthumb">${c.img?`<img src="${esc(cardSrc(c,'low'))}" alt="" loading="lazy">`:''}</span><div class="lmain"><b>${esc(c.name)}</b><small>${meta||'&nbsp;'}</small></div><span class="lpos">F${x.i+1}</span><button class="lcheck" data-lact="own" aria-pressed="${!!c.owned}" aria-label="${c.owned?'Als fehlend markieren':'Als vorhanden markieren'}"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`; }).join('')}</section>`; }).join('');
 }
 function renderHeader(){
   $('#binderName').value=S.name; $('#grid').value=`${S.cols}x${S.rows}`; $('#spCount').textContent=nSpreads();
@@ -2016,9 +2060,10 @@ function bindBinderView(){
 
 /* ----- Langes Drücken ----- */
 const COARSE=matchMedia('(pointer: coarse)').matches;
-const LP_SEL='.mc .ph, .mb-cell, .bv-cell, .thumb, #spread .slot, .res';
+const LP_SEL='.mc .ph, .mb-cell, .bv-cell, .thumb, #spread .slot, .res, .lrow';
 function openFromElement(el){
   if(el.closest('#bview')){ const key=el.closest('[data-key]')?.dataset.key; if(!key||!msIndex.has(key)) return false; plainList=null; inspectList=BV.list.map(ownKey); inspectIdx=inspectList.indexOf(key); $('#inspect').hidden=false; paintInspect(true); sfx('flip'); return true; }
+  if(el.matches('.lrow')){ const p=+el.dataset.p, i=+el.dataset.i, c=S.pages[p]?.slots[i]; if(!c) return false; const rows=[...document.querySelectorAll('#listBody .lrow')].map(r=>({p:+r.dataset.p,i:+r.dataset.i})); const list=rows.map(r=>({...S.pages[r.p].slots[r.i],lang:S.pages[r.p].slots[r.i].lang||S.lang,where:`Binder: Seite ${r.p+1} · Feld ${r.i+1}`})); openCardView(list,rows.findIndex(r=>r.p===p&&r.i===i)); return true; }
   if(el.matches('#spread .slot')){
     const p=+el.dataset.p, i=+el.dataset.i; if(!S.pages[p]?.slots[i]) return false;
     const list=[]; let idx=0;
@@ -2359,6 +2404,10 @@ function bind(){
   $('#spine').oninput=e=>{ S.spine=+e.target.value; $('#spineOut').textContent=S.spine+' mm'; renderSpread(); save(); };
 
   // list
+  $('#listFilter').onclick=e=>{ const b=e.target.closest('[data-lf]'); if(!b) return; listFilter=b.dataset.lf; renderList(); };
+  $('#listBody').onclick=e=>{ const row=e.target.closest('.lrow'); if(!row) return; const p=+row.dataset.p, i=+row.dataset.i, c=S.pages[p]?.slots[i]; if(!c) return;
+    if(e.target.closest('[data-lact=own]')){  c.owned=!c.owned; if(c.owned){ sfx('on'); buzz(8); const [x,y]=centerOf(e.target.closest('button')); burst(x,y,14,.7); } else sfx('off'); commit(); return; }
+    S.spread=Math.floor(p/2); phoneSide=p%2; sel={p,i}; flipDir=1; if(isPhone()) showM('binder'); commit(); };
   $('#copyList').onclick=async()=>{
     const txt=allCards().map(x=>`Seite ${x.p+1}, Feld ${x.i+1}: ${x.c.name} – ${x.c.setName||''} ${x.c.localId||''} ${x.c.owned?'[hab ich]':'[fehlt]'}`).join('\n');
     try{ await navigator.clipboard.writeText(txt); toast('Liste kopiert'); }catch(e){ toast('Kopieren nicht erlaubt'); }
