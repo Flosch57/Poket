@@ -907,6 +907,39 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .lcheck:active{transform:scale(.88)}
 .lempty{text-align:center;padding:30px 10px}
 @media (max-width:700px){ #binderView aside #pane-list{padding-top:14px} }
+/* ===== Karten-Scanner ===== */
+#scanner{position:fixed;inset:0;z-index:46;background:#000;color:#fff;overflow:hidden}
+#scVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc-guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(70vw,calc(62vh * 63 / 88),340px);aspect-ratio:63/88;border-radius:4.5%/3.2%;box-shadow:0 0 0 200vmax rgba(0,0,0,.5);outline:2px solid rgba(255,255,255,.9);outline-offset:0}
+.sc-zone{position:absolute;left:0;right:0;bottom:0;height:20%;border-top:1.5px dashed rgba(255,214,90,.9);background:rgba(255,214,90,.12);border-radius:0 0 4.5% 4.5%/0 0 16% 16%}
+.sc-zone::after{content:"Nummer hier";position:absolute;right:8px;top:-20px;font:600 11px var(--f-body);color:rgba(255,214,90,.95)}
+.sc-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.sc-top b{flex:1;font:700 17px var(--f-display)}
+.sc-x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:14px;flex:none}
+.sc-top select{background-color:rgba(255,255,255,.18);color:#fff;max-width:48vw}
+.sc-hint{position:absolute;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top,0px));margin:0;text-align:center;font-size:14px;font-weight:500;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.sc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.sc-fast{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500}
+.sc-bar .btn{background:rgba(255,255,255,.18);color:#fff}
+#scanner.nocam #scVideo,#scanner.nocam .sc-guide{display:none}
+#scanner.nocam .sc-hint{top:40%}
+.sc-result{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;background:var(--panel);color:var(--ink);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:shUpM .3s cubic-bezier(.2,.9,.2,1)}
+.scr-card{display:flex;gap:12px;align-items:center}
+.scr-card img{width:64px;aspect-ratio:63/88;object-fit:cover;border-radius:6px;flex:none}
+.scr-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.scr-info b{font:700 17px var(--f-display);display:flex;gap:6px;align-items:center}
+.scr-info small{font-size:12.5px;color:var(--muted)}
+.scr-info .scr-have{color:var(--ok);font-weight:600}
+.scr-alt,.scr-vars{display:flex;gap:6px;flex-wrap:wrap}
+.scr-alt button,.scr-vars button{border:0;background:var(--fill);color:var(--ink);border-radius:9px;padding:7px 11px;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.scr-alt button[aria-pressed=true],.scr-vars button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scr-btns{display:flex;gap:8px}
+.scr-btns .btn{flex:1;justify-content:center;padding:11px}
+.scan-fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:19;width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.3);transition:transform .15s}
+.scan-fab:active{transform:scale(.92)}
+.scan-fab svg{width:26px;height:26px}
+@media (min-width:701px){ .scan-fab{display:none!important} }
+
 @media print{
   @page{size:A4;margin:0}
   html,body{height:auto;background:#fff}
@@ -1075,6 +1108,24 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
   </div>
   <div id="printRoot"></div>
 </div>
+<div id="scanner" hidden role="dialog" aria-label="Karte scannen">
+  <video id="scVideo" playsinline muted autoplay></video>
+  <div class="sc-shade"></div>
+  <div class="sc-guide" aria-hidden="true"><i class="sc-zone"></i></div>
+  <div class="sc-top">
+    <button class="sc-x" data-sc="close" aria-label="Scanner schließen">✕</button>
+    <b>Karte scannen</b>
+    <select id="scSrc" aria-label="Sprache und Set der Karten"></select>
+  </div>
+  <p class="sc-hint" id="scHint"></p>
+  <div class="sc-result" id="scResult" hidden></div>
+  <div class="sc-bar">
+    <label class="sc-fast"><input type="checkbox" id="scFast"> Ohne Nachfrage hinzufügen</label>
+    <button class="btn" data-sc="photo">Foto aufnehmen</button>
+  </div>
+  <input type="file" id="scFile" accept="image/*" capture="environment" hidden>
+</div>
+<button class="scan-fab" id="scanFab" hidden aria-label="Karte scannen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8.5" y="7" width="7" height="10" rx="1"/></svg></button>
 <div id="bview" hidden role="dialog" aria-label="Masterset im Binder">
   <div class="bv-top">
     <button class="bv-x" data-bv="close" aria-label="Binder-Ansicht schließen">✕</button>
@@ -1625,7 +1676,7 @@ function renderMsSide(){
 }
 /* ----- Hauptansicht ----- */
 async function renderMasters(){
-  renderMsSide(); const main=$('#msMain');
+  renderMsSide(); const main=$('#msMain'); $('#scanFab').hidden=true;
   if(msEdit){ renderEditor(); return; }
   const col=M.collections[M.active];
   if(!col){ main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>Dein erstes Masterset</h2><p>Ein Masterset kann ein Set in einer Sprache sein oder dasselbe Set in mehreren Sprachen, zum Beispiel deutsch, japanisch und chinesisch zusammen. Du hakst ab, was du hast, und siehst sofort, was noch fehlt und was es kostet.</p><button class="btn primary" data-ms="new">+ Masterset anlegen</button></div>`; return; }
@@ -1656,7 +1707,8 @@ function renderCollection(col,datas){
       <div class="srcs" id="srcs">${col.sources.map((s,i)=>`<div class="src" data-i="${i}">${datas[i].set.logo?`<img src="${esc(datas[i].set.logo)}.png" alt="" loading="lazy">`:''}<div><b>${lgBadge(s.lang)} ${esc(datas[i].set.name)}</b><small class="sc"></small><div class="pbar"><i style="width:0"></i></div></div></div>`).join('')}</div>
     </div>
     <div class="hero-actions">
-      <button class="btn small primary" data-ms="quick">Schnell abhaken</button>
+      <button class="btn small primary" data-ms="scan">Karte scannen</button>
+      <button class="btn small" data-ms="quick">Schnell abhaken</button>
       <button class="btn small" data-ms="bview">Im Binder ansehen</button>
       <button class="btn small" data-ms="share">Fortschritt teilen</button>
       <button class="btn small" data-ms="more">Mehr …</button>
@@ -1688,6 +1740,7 @@ function renderCollection(col,datas){
   </div>
   <div id="msGrid"></div>`;
   M.msLayout='grid'; $('#msSort').value=M.group==='dex'?'dexgroup':msSort;
+  $('#scanFab').hidden=false;
   buildDexEn(datas); paintStats(col,datas,true); renderStrips(col,datas); renderMsGrid(col,datas);
   Promise.all(datas.map(ensureEn)).then(r=>{ if(!r.some(Boolean) || M.collections[M.active]!==col) return; buildDexEn(datas); renderMsGrid(col,datas); if(!$('#inspect').hidden && !plainList) paintInspect(false); });
 }
@@ -1985,6 +2038,155 @@ async function collectionToBinder(col,datas,given,cols,rows){
   toast(`${list.length} Karten auf ${pages} Seiten verteilt`); sfx('mile'); rain(70);
 }
 
+/* ----- Karten-Scanner: Kamera + Texterkennung der Kartennummer (läuft komplett auf dem Gerät) ----- */
+const SC={stream:null,timer:null,busy:false,paused:false,inv:false,last:null,lastCount:0,src:0,match:null,cands:[],sel:null};
+let ocrWorker=null, ocrLoading=null;
+function loadScript(src){ return new Promise((res,rej)=>{ if([...document.scripts].some(s=>s.src===src)) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Texterkennung konnte nicht geladen werden')); document.head.appendChild(s); }); }
+async function getOCR(){
+  if(ocrWorker) return ocrWorker;
+  if(!ocrLoading) ocrLoading=(async()=>{
+    await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const w=await Tesseract.createWorker('eng',1);
+    await w.setParameters({tessedit_char_whitelist:'0123456789/ABCDEFGHIJKLMNOPQRSTUVWXYZ ',tessedit_pageseg_mode:'6'});
+    ocrWorker=w; return w; })().catch(e=>{ ocrLoading=null; throw e; });
+  return ocrLoading;
+}
+/* Kartennummer aus erkanntem Text: „025/165“, „TG05/TG30“, „SWSH123“ */
+function parseCardNo(text){
+  const t=String(text||'').toUpperCase().replace(/[|\\]/g,'/').replace(/\s+/g,' ');
+  const fix=s=>s.replace(/[OQD]/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2');
+  let m=t.match(/\b(TG|GG|RC|SV)\s?([0-9OIL]{1,3})\s?\/\s?(?:TG|GG|RC|SV)?\s?([0-9OIL]{1,3})/);
+  if(m) return {no:m[1]+fix(m[2]).padStart(2,'0'),total:null,prefix:m[1]};
+  m=t.match(/([0-9OIL]{1,3})\s?\/\s?([0-9OIL]{2,3})/);
+  if(m){ const no=fix(m[1]), tot=fix(m[2]); if(/^\d+$/.test(no)&&/^\d+$/.test(tot)&&+no>0&&+tot>=10) return {no,total:+tot}; }
+  return null;
+}
+function scanCandidates(col,datas,p){
+  const hit=[], loose=[];
+  datas.forEach((d,i)=>d.cards.forEach(c=>{
+    if(normNo(c.localId)!==normNo(p.no)) return;
+    (p.total && d.set.official && d.set.official!==p.total ? loose : hit).push({c,i});
+  }));
+  const list=hit.length?hit:loose;
+  return list.sort((a,b)=>(a.i===SC.src?-1:0)-(b.i===SC.src?-1:0));
+}
+async function openScanner(){
+  const col=M.collections[M.active], datas=col&&colDatas(col);
+  if(!datas){ toast('Öffne zuerst ein Masterset'); return; }
+  $('#scSrc').innerHTML=col.sources.map((s,i)=>`<option value="${i}">${esc(LANG_INFO[s.lang]?.[1]||s.lang)} · ${esc(datas[i].set.name)}</option>`).join('');
+  $('#scSrc').hidden=col.sources.length<2; SC.src=Math.min(SC.src,col.sources.length-1); $('#scSrc').value=SC.src;
+  $('#scFast').checked=!!M.scanFast; SC.paused=false; SC.last=null; SC.lastCount=0; hideScanResult();
+  $('#scanner').hidden=false; document.body.classList.add('bv-open'); scanHint('Kamera wird gestartet …');
+  getOCR().catch(()=>{});
+  try{
+    if(!navigator.mediaDevices?.getUserMedia) throw new Error('nocam');
+    SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$('#scVideo'); v.srcObject=SC.stream; await v.play().catch(()=>{});
+    scanHint('Karte in den Rahmen halten. Die Nummer unten muss gut lesbar sein.'); scanLoop();
+  }catch(e){
+    $('#scanner').classList.add('nocam');
+    scanHint('Die Kamera ist nicht verfügbar. Mach stattdessen ein Foto der Karte.');
+  }
+}
+function closeScanner(){
+  clearTimeout(SC.timer); SC.timer=null; if(SC.stream){ SC.stream.getTracks().forEach(t=>t.stop()); SC.stream=null; }
+  $('#scVideo').srcObject=null; $('#scanner').hidden=true; $('#scanner').classList.remove('nocam'); document.body.classList.remove('bv-open');
+}
+function scanHint(t){ $('#scHint').textContent=t; }
+/* Bildausschnitt: unterer Streifen des Kartenrahmens, vergrößert, Graustufen mit Kontrast */
+function cropStrip(src,sw,sh,rect,invert){
+  const y0=rect.y+rect.h*.80, h=rect.h*.20, cw=1100, ch=Math.round(cw*h/rect.w);
+  const cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; const g=cv.getContext('2d',{willReadFrequently:true});
+  g.drawImage(src,rect.x,y0,rect.w,h,0,0,cw,ch);
+  const im=g.getImageData(0,0,cw,ch), px=im.data; let mn=255,mx=0;
+  for(let i=0;i<px.length;i+=4){ const v=px[i]*.3+px[i+1]*.59+px[i+2]*.11; px[i]=v; if(v<mn) mn=v; if(v>mx) mx=v; }
+  const k=255/Math.max(30,mx-mn);
+  for(let i=0;i<px.length;i+=4){ let v=(px[i]-mn)*k; if(invert) v=255-v; px[i]=px[i+1]=px[i+2]=v; }
+  g.putImageData(im,0,0); return cv;
+}
+function guideRect(v){
+  const vw=v.videoWidth, vh=v.videoHeight, box=$('#scVideo').getBoundingClientRect(), gb=$('.sc-guide').getBoundingClientRect();
+  const s=Math.max(box.width/vw, box.height/vh), ox=(box.width-vw*s)/2, oy=(box.height-vh*s)/2;
+  return {x:(gb.left-box.left-ox)/s, y:(gb.top-box.top-oy)/s, w:gb.width/s, h:gb.height/s};
+}
+function scanLoop(){
+  clearTimeout(SC.timer);
+  SC.timer=setTimeout(async()=>{
+    if($('#scanner').hidden) return;
+    const v=$('#scVideo');
+    if(!SC.paused && !SC.busy && v.videoWidth){
+      SC.busy=true;
+      try{ const w=await getOCR(); SC.inv=!SC.inv; const r=await w.recognize(cropStrip(v,v.videoWidth,v.videoHeight,guideRect(v),SC.inv)); handleScanText(r.data.text,false); }
+      catch(e){ scanHint('Texterkennung nicht verfügbar. Beim ersten Mal braucht der Scanner Internet.'); }
+      SC.busy=false;
+    }
+    scanLoop();
+  }, SC.paused?400:650);
+}
+async function scanPhoto(file){
+  if(!file) return; scanHint('Foto wird gelesen …'); SC.busy=true;
+  try{
+    const url=URL.createObjectURL(file), img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    const w=await getOCR(), W=img.naturalWidth, H=img.naturalHeight; let found=false;
+    for(const inv of [false,true]){
+      const r=await w.recognize(cropStrip(img,W,H,{x:0,y:H*.25,w:W,h:H*.75},inv));
+      if(handleScanText(r.data.text,true)){ found=true; break; } }
+    if(!found) scanHint('Keine Kartennummer gefunden. Fotografiere die Karte möglichst formatfüllend und scharf.');
+    URL.revokeObjectURL(url);
+  }catch(e){ scanHint('Das Foto konnte nicht gelesen werden.'); }
+  SC.busy=false;
+}
+function handleScanText(text,direct){
+  if(SC.paused) return false;
+  const p=parseCardNo(text); if(!p) return false;
+  const col=M.collections[M.active], datas=col&&colDatas(col); if(!datas) return false;
+  const cands=scanCandidates(col,datas,p);
+  if(!cands.length){ scanHint(`Nummer ${p.no}${p.total?'/'+p.total:''} erkannt, aber nicht in diesem Masterset.`); return false; }
+  const key=p.no+'/'+(p.total||'');
+  if(!direct){ SC.lastCount = SC.last===key ? SC.lastCount+1 : 1; SC.last=key; if(SC.lastCount<2){ scanHint(`Nummer ${key.replace(/\/$/,'')} erkannt … bitte kurz ruhig halten`); return false; } }
+  SC.cands=cands; SC.match=cands[0]; buzz(12);
+  if(M.scanFast){ addScanned(SC.match.c,null); SC.last=null; SC.lastCount=0; return true; }
+  SC.paused=true; showScanResult(); return true;
+}
+function showScanResult(){
+  const col=M.collections[M.active], c=SC.match.c, ents=entriesOf(c,col), own=col.owned[ownKey(c)];
+  const main=ents.find(e=>e!=='reverse')||ents[0]; SC.sel=new Set([main]);
+  const have=ents.reduce((n,e)=>n+qtyOf(own,e),0);
+  const el=$('#scResult'); el.hidden=false; sfx('place');
+  el.innerHTML=`<div class="scr-card">${c.image?`<img src="${esc(c.image)}/low.webp" alt="">`:''}<div class="scr-info"><b>${lgBadge(c.lang)} ${esc(c.name)}</b><small>${esc(c._set||'')} · Nr. ${esc(c.localId)}${c.rarity?' · '+esc(c.rarity):''}</small><small class="${have?'scr-have':''}">${have?`Schon ${have}× in der Sammlung`:'Noch nicht in der Sammlung'}</small></div></div>
+    ${SC.cands.length>1?`<div class="scr-alt">${SC.cands.map((x,k)=>`<button data-sc="alt" data-k="${k}" aria-pressed="${x===SC.match}">${lgBadge(x.c.lang)} ${esc(x.c.name)}</button>`).join('')}</div>`:''}
+    <div class="scr-vars">${ents.map(e=>`<button data-sc="var" data-k="${e}" aria-pressed="${SC.sel.has(e)}">${VAR_LABEL[e]}${qtyOf(own,e)?` · ${qtyOf(own,e)}×`:''}</button>`).join('')}</div>
+    <div class="scr-btns"><button class="btn" data-sc="skip">Nicht diese</button><button class="btn primary" data-sc="add">${have?'+1 hinzufügen':'Hinzufügen'}</button></div>`;
+}
+function hideScanResult(){ const el=$('#scResult'); if(el){ el.hidden=true; el.innerHTML=''; } }
+function addScanned(c,sel){
+  const col=M.collections[M.active], datas=colDatas(col); if(!datas) return;
+  const key=ownKey(c), ents=entriesOf(c,col), before=colStats(col,datas), own=col.owned[key]||(col.owned[key]={});
+  const pick=sel&&sel.size?[...sel]:[ents.find(e=>e!=='reverse')||ents[0]];
+  pick.forEach(e=>{ const q=qtyOf(own,e); if(e==='base'){ ['normal','holo','firstEdition','wPromo'].forEach(x=>delete own[x]); } own[e]=q?q+1:true; });
+  logOwned(col,key); if(col.wish[key] && ents.every(e=>isOwned(own,e))) delete col.wish[key];
+  const after=paintStats(col,datas); renderStrips(col,datas); refreshTile(c,col,true);
+  sfx('on',(after.total?after.have/after.total:0)*500); buzz([10,40,10]);
+  const [x,y]=centerOf($('#scResult').hidden?$('.sc-guide'):$('#scResult')); burst(x,y,30,1);
+  toast(`${c.name} hinzugefügt`); scanHint(`${c.name} (${c.localId}) hinzugefügt. Nächste Karte …`);
+  celebrate(col,datas,before,after);
+}
+function bindScanner(){
+  const sc=$('#scanner');
+  sc.onclick=e=>{ const b=e.target.closest('[data-sc]'); if(!b) return; const a=b.dataset.sc;
+    if(a==='close'){ closeScanner(); return; }
+    if(a==='photo'){ $('#scFile').click(); return; }
+    if(a==='alt'){ SC.match=SC.cands[+b.dataset.k]; showScanResult(); return; }
+    if(a==='var'){ const k=b.dataset.k; SC.sel.has(k)?SC.sel.delete(k):SC.sel.add(k); b.setAttribute('aria-pressed',SC.sel.has(k)); return; }
+    if(a==='skip'){ hideScanResult(); SC.paused=false; SC.last=null; SC.lastCount=0; scanHint('Weiter scannen …'); return; }
+    if(a==='add'){ addScanned(SC.match.c,SC.sel); hideScanResult(); SC.last=null; SC.lastCount=0; setTimeout(()=>{ SC.paused=false; },900); } };
+  $('#scFile').onchange=e=>{ scanPhoto(e.target.files[0]); e.target.value=''; };
+  $('#scSrc').onchange=e=>{ SC.src=+e.target.value; };
+  $('#scFast').onchange=e=>{ M.scanFast=e.target.checked; saveM(); };
+  document.addEventListener('keydown',e=>{ if(!sc.hidden && e.key==='Escape') closeScanner(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden && !sc.hidden) closeScanner(); });
+}
+
 /* ----- Masterset im Binder ansehen (legt keinen Binder an) ----- */
 const BV={spread:0,side:0,list:[],cols:3,rows:3,u:1};
 function bvList(col,datas){
@@ -2188,7 +2390,7 @@ function setView(v){
   document.body.classList.toggle('mode-masters',v==='masters');
   if(v==='masters') document.body.dataset.m='masters'; else if(document.body.dataset.m==='masters'||!document.body.dataset.m) document.body.dataset.m='binder';
   updMnav();
-  $('#binderView').hidden=v!=='binder'; $('#mastersView').hidden=v!=='masters';
+  $('#binderView').hidden=v!=='binder'; $('#mastersView').hidden=v!=='masters'; if(v!=='masters') $('#scanFab').hidden=true;
   document.querySelectorAll('#rail [data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v));
   if(v==='masters') renderMasters(); else renderSpread();
   animIn(v==='masters'?$('#mastersView'):$('#binderView'));
@@ -2220,6 +2422,7 @@ function bindMasters(){
     if(!datas) return;
     if(act==='quick'){ openQuick(col,datas); return; }
     if(act==='bview'){ openBinderView(); return; }
+    if(act==='scan'){ openScanner(); return; }
     if(act==='ins'){ msIns=b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); document.querySelectorAll('.insights .ins').forEach(x=>x.classList.toggle('on',x.id===(msIns==='rar'?'rarStats':msIns))); return; }
     if(act==='tobinder'){ collectionToBinder(col,datas); return; }
     if(act==='share'){ shareProgress(col,colStats(col,datas)); return; }
@@ -2272,7 +2475,8 @@ function bindMasters(){
   $('#sheet').onclick=e=>{ const b=e.target.closest('[data-sh]'); if(!b) return; if(b.dataset.sh==='close'){ closeSheet(); return; } if(sheetHandler) sheetHandler(b.dataset.sh,b); };
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#sheet').hidden) closeSheet(); });
   $('#soundBtn').onclick=()=>{ M.sound=!M.sound; saveM(); updateSoundBtn(); if(M.sound) sfx('place'); };
-  bindLongPress(); bindBinderView();
+  bindLongPress(); bindBinderView(); bindScanner();
+  $('#scanFab').onclick=()=>openScanner();
   bindTilt(); addEventListener('resize',()=>{ sizeFx(); updTitle(); }); sizeFx(); updateSoundBtn();
 }
 

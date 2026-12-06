@@ -1,8 +1,8 @@
 // Binderplaner – Service Worker
 // App-Dateien offline verfügbar, Kartenbilder werden zwischengespeichert,
 // Kartendaten kommen frisch aus dem Netz (bei Funkloch aus dem Zwischenspeicher).
-const VERSION = 'bp-8';
-const SHELL = `${VERSION}-shell`, API = 'bp-api', IMG = 'bp-img';
+const VERSION = 'bp-9';
+const SHELL = `${VERSION}-shell`, API = 'bp-api', IMG = 'bp-img', LIB = 'bp-lib';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MAX_IMG = 400, MAX_API = 300;
 
@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keep = [SHELL, API, IMG];
+    const keep = [SHELL, API, IMG, LIB];
     for (const k of await caches.keys()) if (!keep.includes(k)) await caches.delete(k);
     await self.clients.claim();
   })());
@@ -54,6 +54,8 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req, SHELL, 4000).catch(() => caches.match('./index.html'))); return; }
   if (url.origin === location.origin) { e.respondWith(networkFirst(req, SHELL, 4000)); return; }
   if (url.hostname === 'api.tcgdex.net') { e.respondWith(networkFirst(req, API)); return; }
+  // Texterkennung (Tesseract.js + Sprachdaten): einmal laden, dann offline
+  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'tessdata.projectnaptha.com') { e.respondWith(cacheFirst(req, LIB, 60)); return; }
   if (url.hostname === 'assets.tcgdex.net' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'fonts.googleapis.com') {
     e.respondWith(cacheFirst(req, IMG, MAX_IMG)); return;
   }
