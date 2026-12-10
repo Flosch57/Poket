@@ -1150,6 +1150,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
       <div class="msep bonly"></div>
       <div class="mrow" id="themeRow"><span>Darstellung</span><div class="tseg" role="radiogroup" aria-label="Darstellung"><button role="radio" data-theme-set="auto">Auto</button><button role="radio" data-theme-set="light">Hell</button><button role="radio" data-theme-set="dark">Dunkel</button></div></div>
       <button class="mrow hctl" id="soundBtn" aria-label="Töne an oder aus"></button>
+      <button class="mrow hctl" id="updateBtn"><span>Nach Updates suchen</span><span class="mval"></span></button>
       <button class="mrow hctl" id="installBtn" hidden>App installieren <span class="chev">›</span></button>
       <div class="mbtns">
         <button class="btn hctl" id="exportBtn">Export</button>
@@ -1338,6 +1339,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
 
 <script>
 const $ = s => document.querySelector(s);
+const APP_VERSION = 'bp-13'; // gleich halten mit VERSION in sw.js
 const CW = 63, CH = 88, PAD = 6;
 const API = 'https://api.tcgdex.net/v2/';
 const LANGS = {de:'DE',en:'EN',fr:'FR',it:'IT',es:'ES',pt:'PT',ja:'JA'};
@@ -3241,13 +3243,34 @@ function showPortfolio(){
 
 /* ---------- Web-App (PWA) ---------- */
 function initPWA(){
+  $('#updateBtn .mval').textContent=APP_VERSION;
+  if(!('serviceWorker' in navigator) || !(location.protocol==='https:'||location.hostname==='localhost')) $('#updateBtn').hidden=true;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const hosted = location.protocol === 'https:' || location.hostname === 'localhost';
   // Offline-Fähigkeit
   if(hosted && 'serviceWorker' in navigator){
     const hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadController) toast('Update geladen – wird beim nächsten Start aktiv'); });
+    let reg=null, reloading=false;
+    // Wartet eine neue Version, sie anstoßen (sonst bleibt sie hängen, bis alle Fenster zu sind)
+    const kick=r=>{ if(!r||!r.waiting) return; r.waiting.postMessage('skip');
+      // Hängt die neue Version trotzdem (alter Worker noch beschäftigt): alten abmelden und einmal frisch laden
+      clearTimeout(kick._t); kick._t=setTimeout(async()=>{ if(!r.waiting||reloading) return; let done=false; try{ done=sessionStorage.getItem('bp_swfix')==='1'; }catch(e){}
+        if(done) return; try{ sessionStorage.setItem('bp_swfix','1'); }catch(e){} reloading=true; toast('Neue Version – wird geladen …');
+        try{ await Promise.all([store.set('state',S),store.set('masters',M),store.set('portfolio',P)]); await r.unregister(); }catch(e){}
+        location.reload(); },5000); };
+    const watch=r=>{ kick(r); r.addEventListener('updatefound',()=>{ const n=r.installing; n&&n.addEventListener('statechange',()=>{ if(n.state==='installed') kick(r); }); }); };
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ reg=r; watch(r); if(r.active&&!r.waiting) try{ sessionStorage.removeItem('bp_swfix'); }catch(e){} }).catch(()=>{});
+    // Neue Version übernommen: Daten sichern, dann einmal neu laden
+    navigator.serviceWorker.addEventListener('controllerchange',async()=>{ if(!hadController||reloading) return; reloading=true; toast('Neue Version – wird geladen …');
+      try{ await Promise.all([store.set('state',S),store.set('masters',M),store.set('portfolio',P)]); }catch(e){}
+      setTimeout(()=>location.reload(),400); });
+    // Beim Zurückkehren in die App (iPhone lädt sie dabei nicht neu) nach Updates schauen
+    let lastCheck=0; const check=()=>{ kick(reg); if(reg&&navigator.onLine&&Date.now()-lastCheck>60000){ lastCheck=Date.now(); reg.update().then(()=>kick(reg)).catch(()=>{}); } };
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); });
+    addEventListener('focus',check);
+    $('#updateBtn').onclick=async()=>{ const b=$('#updateBtn'); b.querySelector('.mval').textContent='Suche …';
+      try{ reg=reg||await navigator.serviceWorker.getRegistration(); await reg?.update(); kick(reg); }catch(e){}
+      setTimeout(()=>{ if(!reloading){ b.querySelector('.mval').textContent=APP_VERSION; toast('Du hast die neueste Version ('+APP_VERSION+')'); } },2500); };
   }
   // Gespeicherte Daten vor automatischem Löschen schützen
   try{ navigator.storage?.persist?.(); }catch(e){}

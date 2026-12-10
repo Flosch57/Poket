@@ -1,13 +1,17 @@
 // Binderplaner – Service Worker
 // App-Dateien offline verfügbar, Kartenbilder werden zwischengespeichert,
 // Kartendaten kommen frisch aus dem Netz (bei Funkloch aus dem Zwischenspeicher).
-const VERSION = 'bp-12';
+const VERSION = 'bp-13';
 const SHELL = `${VERSION}-shell`, API = 'bp-api', IMG = 'bp-img', LIB = 'bp-lib';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-64.png'];
 const MAX_IMG = 400, MAX_API = 300;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  self.skipWaiting(); // neue Version sofort übernehmen, nicht erst nach Schließen aller Fenster
+  // Jede Datei einzeln und am Browser-Cache vorbei laden: fehlt eine (z. B. ein neues Icon), scheitert das Update nicht
+  e.waitUntil(caches.open(SHELL)
+    .then(c => Promise.all(SHELL_FILES.map(f => fetch(new Request(f, {cache: 'reload'})).then(r => { if (r.ok) return c.put(f, r); }).catch(() => {}))))
+    .then(() => self.skipWaiting()).catch(() => {}));
 });
 
 self.addEventListener('activate', e => {
@@ -26,7 +30,8 @@ async function trim(name, max) {
 async function networkFirst(req, cacheName, timeoutMs) {
   const cache = await caches.open(cacheName);
   try {
-    const net = fetch(req);
+    // App-Dateien immer beim Server nachfragen (kein veralteter Browser-/CDN-Stand)
+    const net = cacheName === SHELL ? fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}) : fetch(req);
     const res = await (timeoutMs ? Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs))]) : net);
     if (res && (res.ok || res.type === 'opaque')) { cache.put(req, res.clone()); if (cacheName === API) trim(API, MAX_API); }
     return res;
@@ -45,6 +50,11 @@ async function cacheFirst(req, cacheName, max) {
   if (res && (res.ok || res.type === 'opaque')) { cache.put(req, res.clone()); trim(cacheName, max); }
   return res;
 }
+
+self.addEventListener('message', e => {
+  if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION);
+  if (e.data === 'skip') self.skipWaiting();
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;
