@@ -1177,7 +1177,6 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
           </select>
           <label class="lbl" for="msCmLang">Cardmarket-Links öffnen in</label>
           <select id="msCmLang" class="full"></select>
-          <p class="hint">Preise in Euro aus der Preisübersicht von Cardmarket (über TCGdex), gültig für alle Sprachen zusammen. Für japanische und chinesische Karten gibt es dort oft keinen Preis.</p>
         </fieldset>
       </div>
     </aside>
@@ -1208,30 +1207,26 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
         </form>
         <div class="target" id="target"></div>
         <div class="status" id="searchStatus"></div>
-        <p class="hint dhint">Karte anklicken setzt sie ins <b>markierte Feld</b> (danach springt die Markierung weiter). Oder per Drag &amp; Drop auf ein Feld ziehen. Felder lassen sich untereinander tauschen.</p>
         <div id="results"></div>
         <button class="btn" id="moreBtn" hidden style="justify-content:center">Weitere Treffer laden</button>
         <fieldset>
           <legend>Eigenes Kartenbild</legend>
-          <div class="row"><input type="url" id="customUrl" placeholder="Bild-URL einer Karte"><button class="btn small" id="customUrlBtn">Einsetzen</button></div>
-          <div class="row"><button class="btn small" id="customFileBtn">Datei wählen …</button><span class="hint">für Proxys, Promos, Scans</span></div>
+          <div class="row"><input type="url" id="customUrl" placeholder="Bild-URL"><button class="btn small" id="customUrlBtn">Einsetzen</button></div>
+          <div class="row"><button class="btn small" id="customFileBtn">Datei wählen …</button></div>
           <input type="file" id="customFile" accept="image/*" hidden>
         </fieldset>
-        <p class="hint dhint">Kartendaten und Bilder: TCGdex (api.tcgdex.net). Nicht jede Sprache hat Bilder für jedes Set; ggf. auf English wechseln. Die Schnellfilter für Seltenheiten greifen bei englischen Seltenheitsnamen; findet ein Schnellfilter in einer anderen Sprache nichts, die exakte Seltenheit aus der Liste wählen.</p>
       </section>
 
       <section class="pane" id="pane-arts" hidden>
-        <div id="pickbar" class="pickbar" hidden><span>Ziehe im Binder über die Felder, die das Artwork füllen soll.</span><button class="btn small" id="pickCancel">Abbrechen</button></div>
-        <p class="hint"><b>Michi-Methode:</b> Ein großes Artwork wird auf mehrere Taschen verteilt, in Kartengröße (63 × 88 mm) gedruckt, zugeschnitten und in die Hüllen gesteckt. Taschenabstand und Buchrücken werden eingerechnet, damit das Motiv über die Lücken hinweg weiterläuft.</p>
+        <div id="pickbar" class="pickbar" hidden><span>Felder im Binder markieren</span><button class="btn small" id="pickCancel">Abbrechen</button></div>
         <div class="drop" id="artDrop">Bild hierher ziehen oder <button class="btn small" id="artFileBtn">Datei wählen …</button></div>
         <input type="file" id="artFile" accept="image/*" multiple hidden>
-        <div class="row"><input type="url" id="artUrl" placeholder="oder Bild-URL einfügen"><button class="btn small" id="artUrlBtn">Hinzufügen</button></div>
+        <div class="row"><input type="url" id="artUrl" placeholder="Bild-URL"><button class="btn small" id="artUrlBtn">Hinzufügen</button></div>
         <div id="artList" style="display:flex;flex-direction:column;gap:10px"></div>
         <fieldset>
           <legend>Binder-Maße</legend>
           <div class="sl"><span>Taschen­abstand</span><input type="range" id="gap" min="0" max="10" step="0.5"><output id="gapOut"></output></div>
           <div class="sl"><span>Buchrücken</span><input type="range" id="spine" min="16" max="60" step="1"><output id="spineOut"></output></div>
-          <p class="hint">Abstand zwischen zwei Taschen bzw. zwischen der innersten Tasche links und rechts (in mm). Am besten am eigenen Binder nachmessen.</p>
         </fieldset>
       </section>
 
@@ -1248,7 +1243,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
         <div style="text-align:center;min-width:0"><h2 id="spTitle">Seiten 1–2</h2><div class="sub" id="spSub"></div><button class="binderchip" id="binderChip" aria-label="Binder wechseln"></button></div>
         <button class="btn" id="nextSp" aria-label="Nächste Doppelseite">▶</button>
       </div>
-      <div id="stagePick" class="pickbar" hidden style="margin:8px 16px 0;position:static"><span>Ziehe über die Felder für das Artwork</span><button class="btn small" id="stagePickCancel">Abbrechen</button></div>
+      <div id="stagePick" class="pickbar" hidden style="margin:8px 16px 0;position:static"><span>Felder markieren</span><button class="btn small" id="stagePickCancel">Abbrechen</button></div>
       <div id="stage"><div id="spread"></div></div>
       <div id="strip"></div>
     </div>
@@ -1313,7 +1308,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
     <div id="bvSpread" class="bv-spread"></div>
     <button class="bv-nav" data-bv="next" aria-label="Weiterblättern">›</button>
   </div>
-  <div class="bv-foot"><input type="range" id="bvSlider" min="0" max="0" value="0" aria-label="Seite wählen"><span class="hint">Tippen hakt ab · lange drücken zeigt die Karte</span></div>
+  <div class="bv-foot"><input type="range" id="bvSlider" min="0" max="0" value="0" aria-label="Seite wählen"></div>
 </div>
 <div id="inspect" hidden>
   <div class="in-back" data-in="close"></div>
@@ -1339,7 +1334,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
 
 <script>
 const $ = s => document.querySelector(s);
-const APP_VERSION = 'bp-14'; // gleich halten mit VERSION in sw.js
+const APP_VERSION = 'bp-15'; // gleich halten mit VERSION in sw.js
 const CW = 63, CH = 88, PAD = 6;
 const API = 'https://api.tcgdex.net/v2/';
 const LANGS = {de:'DE',en:'EN',fr:'FR',it:'IT',es:'ES',pt:'PT',ja:'JA'};
@@ -1495,7 +1490,7 @@ function artLabel(a){
 }
 function renderArts(){
   $('#pickbar').hidden=!pick;
-  if(!S.arts.length){ $('#artList').innerHTML='<p class="hint">Noch keine Artworks. Lade ein Bild hoch oder füge eine URL ein.</p>'; return; }
+  if(!S.arts.length){ $('#artList').innerHTML='<p class="hint">Noch keine Artworks</p>'; return; }
   $('#artList').innerHTML=S.arts.map((a,k)=>{
     const act=a.id===activeArt;
     return `<div class="art${act?' active':''}" data-id="${a.id}">
@@ -1519,8 +1514,8 @@ function renderList(){
   $('#stats').innerHTML = cards.length ? `<div class="lbig"><b>${have}</b><span>von ${cards.length} Karten vorhanden</span></div><div class="pbar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="lsmall">${cards.length-have} fehlen${tiles?` · ${tiles} Art-Kacheln`:''}</div>` : '';
   document.querySelectorAll('#listFilter [data-lf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lf===listFilter));
   const shown=cards.filter(x=>listFilter==='all'||(listFilter==='have'?x.c.owned:!x.c.owned));
-  if(!cards.length){ $('#listBody').innerHTML='<p class="hint lempty">Noch keine Karten im Binder. Tippe im Binder auf ein leeres Fach, um eine Karte zu suchen.</p>'; return; }
-  if(!shown.length){ $('#listBody').innerHTML=`<p class="hint lempty">${listFilter==='have'?'Noch keine Karte als vorhanden markiert.':'Alles da – keine Karte fehlt.'}</p>`; return; }
+  if(!cards.length){ $('#listBody').innerHTML='<p class="hint lempty">Noch keine Karten</p>'; return; }
+  if(!shown.length){ $('#listBody').innerHTML=`<p class="hint lempty">${listFilter==='have'?'Noch nichts vorhanden':'Nichts fehlt'}</p>`; return; }
   const byPage=new Map(); shown.forEach(x=>{ if(!byPage.has(x.p)) byPage.set(x.p,[]); byPage.get(x.p).push(x); });
   $('#listBody').innerHTML=[...byPage.entries()].map(([p,xs])=>{ const all=S.pages[p].slots.filter(Boolean), h=all.filter(c=>c.owned).length;
     return `<section class="lgroup"><div class="lhead">Seite ${p+1}<span>${h}/${all.length}</span></div>${xs.map(x=>{ const c=x.c, meta=[c.setName,c.localId,c.rarity].filter(Boolean).map(esc).join(' · ');
@@ -1541,7 +1536,7 @@ async function loadSets(){
     const sets=[...setsCache[S.lang]].reverse();
     sel.innerHTML='<option value="">Alle Sets</option>'+sets.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.id)}${s.cardCount?.total?` (${s.cardCount.total})`:''}</option>`).join('');
     sel.value=cur;
-  }catch(e){ status('Sets konnten nicht geladen werden. Besteht eine Internetverbindung?',true); }
+  }catch(e){ status('Keine Verbindung',true); }
 }
 function setNameOf(id){ const sid=id.slice(0,id.lastIndexOf('-')); const s=(setsCache[S.lang]||[]).find(x=>x.id===sid); return s?s.name:sid; }
 function status(msg,err){ const s=$('#searchStatus'); s.textContent=msg; s.classList.toggle('err',!!err); }
@@ -1563,7 +1558,7 @@ const PER_PAGE=250; let lastSearch=null, lastMissing=0;
 // Kombinierbar: Pokémon-Name, Artist und Set. Nur Set (+Name) → Set-Endpunkt; sobald ein Artist dabei ist → Karten-Filter der API, Set wird lokal gefiltert.
 async function search(more){
   const q=$('#q').value.trim(), artist=$('#artist').value.trim(), set=$('#setSel').value, rarity=$('#raritySel').value;
-  if(!q && !set && !artist && !rarity){ status('Gib einen Pokémon-Namen oder Artist ein oder wähle ein Set bzw. eine Seltenheit.'); return; }
+  if(!q && !set && !artist && !rarity){ status('Name, Artist, Set oder Seltenheit wählen'); return; }
   if(!more){ lastSearch={q,artist,set,rarity,page:1}; results=[]; lastMissing=0; } else lastSearch.page++;
   const L=lastSearch; status('Suche läuft …'); $('#moreBtn').hidden=true;
   if(!more) $('#results').innerHTML=Array.from({length:12},()=>'<div class="res sk"><div class="ph"></div><i></i><i style="width:60%"></i></div>').join('');
@@ -1591,10 +1586,10 @@ async function search(more){
     results=results.concat(withImg.map(c=>({id:c.id, name:c.name, localId:c.localId, img:c.image, lang:S.lang, setName:setName||setNameOf(c.id), artist:L.artist||undefined, rarity:L.rarity?rarityLabel(L.rarity):undefined})));
     lastMissing+=cards.length-withImg.length;
     const what=[L.q&&`„${L.q}“`, L.artist&&`Artist ${L.artist}`, L.set&&(setName||setNameOf(L.set+'-x')), L.rarity&&rarityLabel(L.rarity)].filter(Boolean).join(' · ');
-    status(results.length ? `${results.length} Karten für ${what}${lastMissing?` · ${lastMissing} ohne Bild in dieser Sprache`:''}` : (lastMissing?'Treffer haben in dieser Sprache keine Bilder. Versuch es auf English.':`Keine Treffer für ${what}.`));
+    status(results.length ? `${results.length} Karten für ${what}${lastMissing?` · ${lastMissing} ohne Bild in dieser Sprache`:''}` : (lastMissing?'Keine Bilder in dieser Sprache':`Keine Treffer für ${what}.`));
     $('#moreBtn').hidden=!hasMore;
     renderResults();
-  }catch(e){ renderResults(); status('Suche fehlgeschlagen ('+e.message+'). Prüfe die Internetverbindung.',true); }
+  }catch(e){ renderResults(); status('Keine Verbindung',true); }
 }
 function renderResults(){
   $('#results').innerHTML=results.map((c,k)=>`<button class="res" data-k="${k}" draggable="${!COARSE}" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}"><div class="ph tilt"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false"></div><span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`).join('');
@@ -1652,7 +1647,7 @@ function buildPrint(){
     tiles.push({a,gc,r,label:`S${p+1}·F${i+1}`});
   }});
   const root=$('#printRoot'); root.classList.toggle('cut',S.cutLines);
-  if(!tiles.length){ root.innerHTML='<p class="empty-print">Keine Kacheln zu drucken. Lege im Tab „Artworks“ ein Bild über Felder.</p>'; return; }
+  if(!tiles.length){ root.innerHTML='<p class="empty-print">Keine Artworks zum Drucken</p>'; return; }
   const sheets=[]; for(let k=0;k<tiles.length;k+=9) sheets.push(tiles.slice(k,k+9));
   root.innerHTML=sheets.map((sh,n)=>`<section class="sheet"><header><span>${esc(S.name)} · Michi-Kacheln 63 × 88 mm</span><span>Bogen ${n+1}/${sheets.length}</span></header>
     <div class="sgrid">${sh.map(t=>{ const g=tileGeom(t.a,t.gc,t.r); return `<div class="ptile"><img src="${esc(artSrc(t.a))}" alt="" style="width:${g.w}mm;height:${g.h}mm;left:${g.l}mm;top:${g.t}mm"></div>`; }).join('')}</div>
@@ -1845,7 +1840,7 @@ function renderMsSide(){
   const over = cols.length ? `<div class="overall"><small>Alle Mastersets</small><b>${eur(totV)}</b><span>${totH} von ${totT} Einträgen · ${totT?Math.round(totH/totT*100):0} %</span>${hist.length>1?sparkSVG(hist,'sa',240,44)+deltaHTML(hist):''}</div>` : '';
   $('#msList').innerHTML = over + (cols.length ? cols.map(c=>{ const st=c.stats||{have:0,total:0}, p=st.total?st.have/st.total:0;
     return `<button class="ms-item" data-col="${c.id}" aria-current="${c.id===M.active && !msEdit}">${miniRing(p)}<div><b>${esc(c.name)}</b><small>${st.total?`${st.have} / ${st.total} · ${Math.round(p*100)} %${st.value?` · ${eur(st.value)}`:''}`:'noch nicht geladen'}</small><div class="langs">${[...new Set(c.sources.map(s=>s.lang))].map(lgBadge).join('')}</div></div></button>`; }).join('')
-    : '<p class="hint">Noch keine Mastersets.</p>');
+    : '');
   const sw=$('#msSwitch');
   if(sw) sw.innerHTML=(cols.length?`<div class="msw-total"><small>Gesamt</small><b>${eur(totV)}</b></div>`:'')+cols.map(c=>{ const st=c.stats||{have:0,total:0}, p=st.total?st.have/st.total:0;
     return `<button class="msw" data-col="${c.id}" aria-current="${c.id===M.active && !msEdit}">${miniRing(p)}<span style="min-width:0"><b>${esc(c.name)}</b><small>${st.total?Math.round(p*100)+' %':'neu'}</small></span></button>`; }).join('')+`<button class="msw-new" data-swnew="1">+ Neu</button>`;
@@ -1856,13 +1851,13 @@ async function renderMasters(){
   renderMsSide(); const main=$('#msMain'); $('#scanFab').hidden=true;
   if(msEdit){ renderEditor(); return; }
   const col=M.collections[M.active];
-  if(!col){ main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>Dein erstes Masterset</h2><p>Ein Masterset kann ein Set in einer Sprache sein oder dasselbe Set in mehreren Sprachen, zum Beispiel deutsch, japanisch und chinesisch zusammen. Du hakst ab, was du hast, und siehst sofort, was noch fehlt und was es kostet.</p><button class="btn primary" data-ms="new">+ Masterset anlegen</button></div>`; return; }
+  if(!col){ main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>Dein erstes Masterset</h2><button class="btn primary" data-ms="new">+ Masterset anlegen</button></div>`; return; }
   const datas=colDatas(col);
   if(!datas || msForce){
-    main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>${esc(col.name)}</h2><p>Karten und Preise werden geladen. Beim ersten Mal dauert das einen Moment, danach geht es sofort.</p><p class="mono" id="msProgLabel"></p><p id="msProg" class="mono"></p><div class="pbar" style="width:min(320px,80%)"><i id="msProgBar" style="width:0"></i></div></div>`;
+    main.innerHTML=`<div class="ms-empty"><div class="fan"><i></i><i></i><i></i></div><h2>${esc(col.name)}</h2><p class="mono" id="msProgLabel"></p><p id="msProg" class="mono"></p><div class="pbar" style="width:min(320px,80%)"><i id="msProgBar" style="width:0"></i></div></div>`;
     if(msBusy) return; msBusy=true; const force=msForce; msForce=false;
     try{ await loadCollection(col,force); }
-    catch(e){ msBusy=false; main.innerHTML=`<div class="ms-empty"><h2>Laden hat nicht geklappt</h2><p>${esc(e.message)} – prüfe die Internetverbindung.</p><button class="btn" data-ms="retry">Erneut versuchen</button></div>`; return; }
+    catch(e){ msBusy=false; main.innerHTML=`<div class="ms-empty"><h2>Keine Verbindung</h2><button class="btn" data-ms="retry">Erneut versuchen</button></div>`; return; }
     msBusy=false; if(M.view==='masters' && !msEdit) renderMasters(); return;
   }
   renderCollection(col,datas);
@@ -1928,10 +1923,10 @@ function paintStats(col,datas,first){
   const pct=$('#ringPct'); if(first) pct._v=0; tween(pct,p*100,v=>(Math.round(v*10)/10).toLocaleString('de-DE')+' %');
   $('#ringCnt').textContent=`${st.have} von ${st.total}`;
   [['#kHave',st.vHave],['#kMiss',st.vMiss],['#kWish',st.wishSum],['#kDup',st.dupV],['#kTotal',st.vHave+st.vMiss]].forEach(([s,v])=>{ const el=$(s); if(first) el._v=0; tween(el,v,eur); });
-  $('#kMissSub').textContent=`${st.total-st.have} Einträge offen`;
-  $('#kWishSub').textContent=st.wishN?`${st.wishN} ${st.wishN===1?'Karte':'Karten'} gemerkt`:'Herz an einer Karte setzen';
-  $('#kDupSub').textContent=st.dupN?`${st.dupN} ${st.dupN===1?'Karte':'Karten'} zum Tauschen`:'Anzahl in der Lupe erhöhen';
-  $('#kTotalSub').textContent=st.noPrice?`${st.noPrice} Einträge ohne Preis`:'alle mit Preis';
+  $('#kMissSub').textContent=`${st.total-st.have} offen`;
+  $('#kWishSub').textContent=st.wishN?`${st.wishN} ${st.wishN===1?'Karte':'Karten'} gemerkt`:'';
+  $('#kDupSub').textContent=st.dupN?`${st.dupN} ${st.dupN===1?'Karte':'Karten'}`:'';
+  $('#kTotalSub').textContent=st.noPrice?`${st.noPrice} ohne Preis`:'';
   const pl=$('#kPL'), plBox=pl.closest('.kpi');
   if(st.hasPaid){ plBox.hidden=false; const d=st.paidVal-st.paid; if(first) pl._v=0; tween(pl,d,v=>(v>=0?'+':'−')+eur(Math.abs(v))); pl.className=d>=0?'up':'down'; $('#kPLSub').textContent=`Kaufpreis ${eur(st.paid)} · Wert heute ${eur(st.paidVal)}`; }
   else plBox.hidden=true;
@@ -1987,7 +1982,7 @@ function renderMsGrid(col,datas){
   const list=visibleCards(col,datas), g=$('#msGrid'); msVisible=list.map(ownKey);
   const binder=M.msLayout==='binder';
   g.classList.toggle('grouped',!binder && M.group==='dex'); g.classList.toggle('mbin',binder);
-  if(!list.length){ g.innerHTML=`<p class="hint">${({wish:'Noch nichts auf der Wunschliste. Tippe das Herz an einer Karte an.',dupes:'Keine doppelten Karten. Die Anzahl stellst du in der Lupe ein.',graded:'Keine gegradeten Karten. Grading trägst du in der Lupe ein.'})[msFilter]||'Keine Karten für diesen Filter.'}</p>`; return; }
+  if(!list.length){ g.innerHTML=`<p class="hint">${({wish:'Wunschliste leer',dupes:'Keine Doppelten',graded:'Keine gegradeten Karten'})[msFilter]||'Keine Karten'}</p>`; return; }
   if(binder){
     const per=S.cols*S.rows, pages=[]; for(let i=0;i<list.length;i+=per) pages.push(list.slice(i,i+per));
     const spreads=[]; for(let i=0;i<pages.length;i+=2) spreads.push(pages.slice(i,i+2));
@@ -2069,7 +2064,7 @@ function renderValCard(col){
   const el=$('#valCard'); if(!el) return; const h=(M.history?.[col.id]||[]).slice(-120), last=h[h.length-1];
   el.innerHTML=`<div class="vc-head"><div><small>Wertentwicklung</small><b>${eur(last?last.v:0)}</b></div>${h.length>1?deltaHTML(h):''}</div>`+
     (h.length>1 ? sparkSVG(h,'sv',600,110)+`<div class="vc-axis"><span>${fmtD(h[0].d)}</span><span>${fmtD(last.d)}</span></div>`
-               : `<p class="hint" style="margin:6px 0 0">Die App merkt sich jeden Tag den Wert deiner Sammlung. Ab dem nächsten Tag siehst du hier die Kurve.</p>`);
+               : `<p class="hint" style="margin:6px 0 0">Kurve ab morgen</p>`);
 }
 function movers(col,datas){
   const out=[]; datas.forEach(d=>cardsInScope(d,col).forEach(c=>{ const p=c.cm; if(!p||!(p.avg7>0)||!(p.avg30>0)) return;
@@ -2098,9 +2093,8 @@ function parseNums(txt){ const out=[]; txt.replace(/\s*[-–]\s*/g,'-').split(/[
 const normNo = s => /^\d+$/.test(s) ? String(+s) : String(s).toLowerCase();
 function openQuick(col,datas){
   openSheet(`<h3>Schnell abhaken</h3>
-    <p class="hint" style="margin:0">Gib die Nummern ein, die unten auf deinen Karten stehen. Bereiche mit Bindestrich, mehrere mit Komma oder Leerzeichen, zum Beispiel <b>1-25, 31, 44, TG05</b>.</p>
     ${col.sources.length>1?`<label class="lbl">Set<select id="qkSrc" class="full" style="width:100%;margin-top:4px">${col.sources.map((s,i)=>`<option value="${i}">${esc(LANG_INFO[s.lang]?.[1]||s.lang)} · ${esc(datas[i].set.name)}</option>`).join('')}</select></label>`:''}
-    <textarea id="qkNums" rows="3" placeholder="1-25, 31, 44"></textarea>
+    <textarea id="qkNums" rows="3" placeholder="Nummern, z. B. 1-25, 31, 44"></textarea>
     <label class="ctl" style="color:var(--ink)"><input type="checkbox" id="qkRev"> Auch die Reverse Holos dieser Nummern</label>
     <div class="row"><button class="btn primary" data-sh="go">Abhaken</button><button class="btn" data-sh="close">Fertig</button></div>
     <p class="status" id="qkMsg"></p>`, a=>{
@@ -2147,11 +2141,11 @@ function openMore(col,datas){
     <button data-sh="tobinder">Als eigenen Binder speichern <small>›</small></button>
     <button data-sh="edit">Sprachen und Sets bearbeiten <small>›</small></button>
     <button data-sh="refresh">Preise aktualisieren <small>›</small></button>
-  </div><p class="hint" style="margin:0">Die Listen kannst du in eine Nachricht, eine Tauschgruppe oder eine Notiz einfügen.</p>`, async a=>{
+  </div>`, async a=>{
     if(a.startsWith('cp-')){ const kind=a.slice(3), lines=listText(col,datas,kind); if(!lines.length){ toast('Diese Liste ist leer'); return; }
       const txt=`${col.name} – ${({missing:'Fehlliste',dupes:'Tauschliste',wish:'Wunschliste'})[kind]}\n`+lines.join('\n');
       try{ await navigator.clipboard.writeText(txt); closeSheet(); toast(`${lines.length} Zeilen kopiert`); sfx('place'); }
-      catch(e){ openSheet(`<h3>Liste</h3><textarea rows="12" readonly>${esc(txt)}</textarea><p class="hint" style="margin:0">Text markieren und kopieren.</p><div class="row"><button class="btn" data-sh="close">Schließen</button></div>`); } }
+      catch(e){ openSheet(`<h3>Liste</h3><textarea rows="12" readonly>${esc(txt)}</textarea><div class="row"><button class="btn" data-sh="close">Schließen</button></div>`); } }
     if(a==='edit'){ closeSheet(); startEdit(col.id); }
     if(a==='tobinder'){ closeSheet(); collectionToBinder(col,datas); }
     if(a==='refresh'){ closeSheet(); msForce=true; renderMasters(); } });
@@ -2259,10 +2253,10 @@ async function openScanner(){
     if(!navigator.mediaDevices?.getUserMedia) throw new Error('nocam');
     SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
     const v=$('#scVideo'); v.srcObject=SC.stream; await v.play().catch(()=>{});
-    scanHint('Karte in den Rahmen halten. Die Nummer unten muss gut lesbar sein.'); scanLoop();
+    scanHint('Kartennummer in den Rahmen'); scanLoop();
   }catch(e){
     $('#scanner').classList.add('nocam');
-    scanHint('Die Kamera ist nicht verfügbar. Mach stattdessen ein Foto der Karte.');
+    scanHint('Keine Kamera – Foto aufnehmen');
   }
 }
 function closeScanner(){
@@ -2294,7 +2288,7 @@ function scanLoop(){
     if(!SC.paused && !SC.busy && v.videoWidth){
       SC.busy=true;
       try{ const w=await getOCR(); SC.inv=!SC.inv; const r=await w.recognize(cropStrip(v,v.videoWidth,v.videoHeight,guideRect(v),SC.inv)); handleScanText(r.data.text,false); }
-      catch(e){ scanHint('Texterkennung nicht verfügbar. Beim ersten Mal braucht der Scanner Internet.'); }
+      catch(e){ scanHint('Texterkennung braucht Internet'); }
       SC.busy=false;
     }
     scanLoop();
@@ -2308,9 +2302,9 @@ async function scanPhoto(file){
     for(const inv of [false,true]){
       const r=await w.recognize(cropStrip(img,W,H,{x:0,y:H*.25,w:W,h:H*.75},inv));
       if(handleScanText(r.data.text,true)){ found=true; break; } }
-    if(!found) scanHint('Keine Kartennummer gefunden. Fotografiere die Karte möglichst formatfüllend und scharf.');
+    if(!found) scanHint('Keine Nummer erkannt');
     URL.revokeObjectURL(url);
-  }catch(e){ scanHint('Das Foto konnte nicht gelesen werden.'); }
+  }catch(e){ scanHint('Foto nicht lesbar'); }
   SC.busy=false;
 }
 function handleScanText(text,direct){
@@ -2537,7 +2531,6 @@ function renderEditor(){
     <h2>${e.id?'Masterset bearbeiten':'Neues Masterset'}</h2>
     <div><label class="lbl" for="edName">Name</label><input type="text" id="edName" value="${esc(e.name)}" placeholder="z. B. 151 in DE, JA und ZH" style="width:100%;margin-top:6px"></div>
     <div><label class="lbl">Sprachen und Sets</label>
-      <p class="hint" style="margin:4px 0 10px">Wähle für jede Sprache das passende Set. Dasselbe Set hat je Sprache ein eigenes Kürzel: „151“ ist auf Deutsch sv03.5 und auf Japanisch SV2a. Die Ansicht „Nach Pokémon“ stellt die Sprachversionen später nebeneinander.</p>
       <div id="edRows" style="display:flex;flex-direction:column;gap:8px">${e.sources.map((s,i)=>`<div class="ed-row" data-i="${i}"><select class="full lsel" data-ed="lang" aria-label="Sprache">${Object.entries(LANG_INFO).map(([k,v])=>`<option value="${k}" ${k===s.lang?'selected':''}>${v[1]} · ${esc(v[0])}</option>`).join('')}</select><select class="full" data-ed="set" aria-label="Set"><option value="">Sets werden geladen …</option></select><button class="x" data-ed="rm" aria-label="Zeile entfernen" ${e.sources.length<2?'disabled':''}>✕</button></div>`).join('')}</div>
       <div class="row" style="margin-top:10px">${quick}<button class="btn small" data-ed="add">+ Andere Sprache</button></div>
     </div>
@@ -2943,7 +2936,7 @@ async function pfSync(){
 }
 function pfStatus(t){ const el=$('#pfStatus'); if(el) el.textContent=t; }
 async function pfRefresh(force){
-  if(pfRefreshing) return; if(!navigator.onLine){ if(force) toast('Offline – Preise können gerade nicht aktualisiert werden'); return; }
+  if(pfRefreshing) return; if(!navigator.onLine){ if(force) toast('Offline'); return; }
   const items=P.order.flatMap(id=>P.portfolios[id].items).filter(it=>force||!it.cmAt||Date.now()-it.cmAt>6*36e5);
   const cols=force?[...new Set(P.order.flatMap(id=>pfCols(P.portfolios[id])))]:[];
   const keys=[...new Map(items.map(it=>[it.lang+'|'+it.cardId,it])).values()];
@@ -2986,19 +2979,19 @@ function renderPortfolio(){
   if(pts && pts.length>=2){ const a=pts[0].v, b=st.value; chg={abs:b-a, pct:a?(b-a)/a:null, label:est?'≈ letzte 2 Wochen':PF_RLABEL[P.range]}; }
   const chgHTML=c=>c?`<span class="${dirCls(c.abs)}">${arrow(c.abs)} ${signEur(c.abs)}${c.pct!=null?` (${signPct(c.pct)})`:''}</span> <span>${esc(c.label)}</span>`:'<span>Noch keine Veränderung</span>';
   pfChart=pts&&pts.length>=2?{pts,est,base:st.value,chgHTML:chgHTML(chg)}:null;
-  const chart = pfChart ? pfChartHTML(pts,est) : `<div class="pf-empty-chart">${rows.length?'Sobald Preise geladen sind, erscheint hier die Wertkurve.':'Füge Karten hinzu oder verknüpfe ein Masterset – dann siehst du hier, wie sich der Wert entwickelt.'}</div>`;
+  const chart = pfChart ? pfChartHTML(pts,est) : rows.length ? `<div class="pf-empty-chart">Preise werden geladen …</div>` : '';
   const plC=dirCls(st.pl);
   const hero=`<section class="pf-card pf-hero">
-    <div class="pf-hhead"><div style="min-width:0"><div class="pf-lbl">${esc(name)} · Depotwert</div><div class="pf-val" id="pfVal">${eur(st.value)}</div><div class="pf-chg" id="pfChg">${chgHTML(chg)}</div></div>
+    <div class="pf-hhead"><div style="min-width:0"><div class="pf-lbl">${esc(name)} · Depotwert</div><div class="pf-val" id="pfVal">${eur(st.value)}</div><div class="pf-chg" id="pfChg">${rows.length?chgHTML(chg):''}</div></div>
       ${est||!pfChart?'':`<div class="pf-range">${Object.keys(PF_RANGES).map(k=>`<button data-pfr="${k}" aria-pressed="${P.range===k}">${k}</button>`).join('')}</div>`}</div>
     ${chart}
     <div class="pf-kpis">
-      <div><small>Einsatz</small><b>${st.cost?eur(st.cost):'–'}</b><span>${st.cost?`für ${rows.filter(r=>r.cost!=null).length} Pos.`:'Kaufpreise eintragen'}</span></div>
-      <div><small>Gewinn / Verlust</small><b class="${st.cost?plC:''}">${st.cost?signEur(st.pl):'–'}</b><span class="${st.cost?plC:''}">${st.cost?signPct(st.plPct):'nicht realisiert'}</span></div>
-      <div><small>Realisiert</small><b class="${st.hasSales?dirCls(st.realized):''}">${st.hasSales?signEur(st.realized):'–'}</b><span>${st.hasSales?'aus Verkäufen':'noch keine Verkäufe'}</span></div>
+      <div><small>Einsatz</small><b>${st.cost?eur(st.cost):'–'}</b><span></span></div>
+      <div><small>Gewinn / Verlust</small><b class="${st.cost?plC:''}">${st.cost?signEur(st.pl):'–'}</b><span class="${st.cost?plC:''}">${st.cost?signPct(st.plPct):''}</span></div>
+      <div><small>Realisiert</small><b class="${st.hasSales?dirCls(st.realized):''}">${st.hasSales?signEur(st.realized):'–'}</b><span></span></div>
       <div><small>Positionen</small><b>${st.pos}</b><span>${st.cards} Karte${st.cards===1?'':'n'}</span></div>
     </div>
-    <p class="pf-note">Preise in Euro aus der Cardmarket-Preisübersicht (über TCGdex), Basis: <b>${esc(PF_REF[P.ref])}</b>${P.lastRefresh?` · aktualisiert ${ago(P.lastRefresh)}`:''}${st.noPrice?` · ${st.noPrice} Position${st.noPrice===1?'':'en'} ohne Preis`:''}${est?' · <b>Gestrichelte Kurve = Schätzung</b> aus den Cardmarket-Durchschnitten (30 / 7 / 1 Tag), bis die App eigene Tageswerte gesammelt hat.':''}</p>
+    <p class="pf-note">Cardmarket · ${esc(PF_REF[P.ref])}${P.lastRefresh?` · ${ago(P.lastRefresh)}`:''}${st.noPrice?` · ${st.noPrice} ohne Preis`:''}${est?' · ≈ geschätzt':''}</p>
     <div class="pf-status" id="pfStatus"></div>
   </section>`;
 
@@ -3015,12 +3008,11 @@ function renderPortfolio(){
   const list=(P.moverDir==='up'?ups:downs).slice(0,6), anyEst=list.some(x=>x.ch.est);
   const movers=`<section class="pf-card"><div class="pf-shead"><h3>Top-Mover</h3><div class="pf-mini">${Object.keys(PF_PER).map(k=>`<button data-pfp="${k}" aria-pressed="${P.moverP===k}">${PF_PLABEL[k]}</button>`).join('')}</div></div>
     <div class="pf-seg2"><button data-pfd="up" aria-pressed="${P.moverDir==='up'}">▲ Gewinner · ${ups.length}</button><button data-pfd="down" aria-pressed="${P.moverDir==='down'}">▼ Verlierer · ${downs.length}</button></div>
-    <div class="pf-ul">${list.length?list.map(({r,ch})=>`<button class="pf-li" data-key="${esc(r.key)}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${esc(r.set)} · ${esc(r.localId)}${r.rev?' · Reverse':''}</small></span><span class="r"><b>${eur(r.price)}</b><em class="pf-pill ${dirCls(ch.pct)}">${ch.est?'≈ ':''}${signPct(ch.pct)}</em></span></button>`).join(''):`<p class="hint" style="margin:6px 2px">${uniq.length?`Keine nennenswerten ${P.moverDir==='up'?'Gewinner':'Verlierer'} in ${PF_PLABEL[P.moverP]}.`:'Noch keine Karten mit Preis.'}</p>`}</div>
-    ${anyEst?'<p class="pf-note" style="margin-top:6px">≈ = geschätzt aus Cardmarket-Durchschnitten (24 Std.: Ø 1 Tag gegen Ø 7 Tage · 7 Tage: Ø 7 gegen Ø 30 · 30 Tage: Trend gegen Ø 30). Mit eigenen Tageswerten wird es genau.</p>':''}</section>`;
+    <div class="pf-ul">${list.length?list.map(({r,ch})=>`<button class="pf-li" data-key="${esc(r.key)}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${esc(r.set)} · ${esc(r.localId)}${r.rev?' · Reverse':''}</small></span><span class="r"><b>${eur(r.price)}</b><em class="pf-pill ${dirCls(ch.pct)}">${ch.est?'≈ ':''}${signPct(ch.pct)}</em></span></button>`).join(''):`<p class="hint" style="margin:6px 2px">${uniq.length?`Keine ${P.moverDir==='up'?'Gewinner':'Verlierer'}`:'Noch keine Preise'}</p>`}</div></section>`;
 
   // Wertvollste
   const top=[...uniq].sort((a,b)=>b.price-a.price).slice(0,6);
-  const valuable=`<section class="pf-card"><div class="pf-shead"><h3>Wertvollste Karten</h3></div><div class="pf-ul">${top.length?top.map((r,i)=>`<button class="pf-li" data-key="${esc(r.key)}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${esc(r.set)} · ${esc(r.localId)}${r.rev?' · Reverse':''}${r.qty>1?` · ${r.qty}×`:''}</small></span><span class="r"><b>${eur(r.price)}</b><small class="flat">${st.value?Math.round(r.value/st.value*100):0} % vom Depot</small></span></button>`).join(''):'<p class="hint" style="margin:6px 2px">Noch keine Karten mit Preis.</p>'}</div></section>`;
+  const valuable=`<section class="pf-card"><div class="pf-shead"><h3>Wertvollste Karten</h3></div><div class="pf-ul">${top.length?top.map((r,i)=>`<button class="pf-li" data-key="${esc(r.key)}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${esc(r.set)} · ${esc(r.localId)}${r.rev?' · Reverse':''}${r.qty>1?` · ${r.qty}×`:''}</small></span><span class="r"><b>${eur(r.price)}</b><small class="flat">${st.value?Math.round(r.value/st.value*100):0} % vom Depot</small></span></button>`).join(''):'<p class="hint" style="margin:6px 2px">Noch keine Preise</p>'}</div></section>`;
 
   // Verteilung nach Set
   const bySet=new Map(); rows.forEach(r=>bySet.set(r.set||'Ohne Set',(bySet.get(r.set||'Ohne Set')||0)+r.value));
@@ -3042,7 +3034,7 @@ function pfSorted(){
 function renderPfList(){
   const el=$('#pfList'); if(!el) return;
   if(!pfCur.length){ const pf=pfActive();
-    el.innerHTML=`<div class="pf-list-empty"><b>Noch leer</b><span>Füge einzelne Karten hinzu${pf!=='all'?' oder verknüpfe deine Mastersets – abgehakte Karten landen dann automatisch hier':''}.</span>${pf==='all'?'':`<div class="row" style="justify-content:center"><button class="btn primary" data-pf="add">+ Karte hinzufügen</button>${M.order.length?'<button class="btn" data-pf="settings">Mastersets verknüpfen</button>':''}</div>`}</div>`; return; }
+    el.innerHTML=`<div class="pf-list-empty"><b>Noch leer</b>${pf==='all'?'':`<div class="row" style="justify-content:center"><button class="btn primary" data-pf="add">+ Karte hinzufügen</button>${M.order.length?'<button class="btn" data-pf="settings">Mastersets verknüpfen</button>':''}</div>`}</div>`; return; }
   const xs=pfSorted(), all=P.active==='all';
   el.innerHTML=xs.length?xs.map(({r,i})=>{ const ch=rowChange(r,'7T'), g=r.cost!=null&&r.price?r.value-r.cost:null, gp=g!=null&&r.cost?g/r.cost:null;
     const sub=[r.set, r.localId, r.rev?'Reverse':'', all?r.pf.name:''].filter(Boolean).map(esc).join(' · ');
@@ -3050,7 +3042,7 @@ function renderPfList(){
       <span class="pf-q mono">${r.qty}</span>
       <span class="pf-p"><span class="mono">${r.price?eur(r.price):'–'}</span><small class="${ch?dirCls(ch.pct):'flat'}">${ch?(ch.est?'≈':'')+signPct(ch.pct):'–'}</small></span>
       <span class="pf-v"><b class="mono">${r.price?eur(r.value):'–'}</b></span>
-      <span class="pf-gl"><span class="mono ${g!=null?dirCls(g):'flat'}">${g!=null?signEur(g):'–'}</span><small class="${g!=null?dirCls(g):'flat'}">${gp!=null?signPct(gp):r.cost==null?'kein Kaufpreis':''}</small></span>
+      <span class="pf-gl"><span class="mono ${g!=null?dirCls(g):'flat'}">${g!=null?signEur(g):'–'}</span><small class="${g!=null?dirCls(g):'flat'}">${gp!=null?signPct(gp):''}</small></span>
       <span class="pf-mob"><b>${r.price?eur(r.value):'–'}</b><small class="${g!=null?dirCls(g):ch?dirCls(ch.pct):'flat'}">${g!=null?signPct(gp):ch?(ch.est?'≈':'')+signPct(ch.pct)+' 7 T':''}</small></span></button>`; }).join('')
     : '<p class="hint" style="padding:10px">Keine Treffer.</p>';
 }
@@ -3094,17 +3086,17 @@ function openPfAdd(pre){
   if(pre){ pfAddDetail(pre,target.id); return; }
   const lang=S.lang||'de';
   openSheet(`<h3>Karte hinzufügen</h3>
-    <div class="row"><input type="text" id="pfAq" placeholder="Pokémon oder Kartenname, z. B. Glurak" autocomplete="off" style="flex:1;min-width:0"><select id="pfAl" aria-label="Sprache" style="flex:0 0 auto">${Object.keys(LANGS).map(l=>`<option value="${l}"${l===lang?' selected':''}>${LANGS[l]}</option>`).join('')}</select></div>
-    <div class="status" id="pfAs">Tippe einen Namen ein.</div><div class="pf-res" id="pfAr"></div>`, null);
+    <div class="row"><input type="text" id="pfAq" placeholder="Kartenname" autocomplete="off" style="flex:1;min-width:0"><select id="pfAl" aria-label="Sprache" style="flex:0 0 auto">${Object.keys(LANGS).map(l=>`<option value="${l}"${l===lang?' selected':''}>${LANGS[l]}</option>`).join('')}</select></div>
+    <div class="status" id="pfAs"></div><div class="pf-res" id="pfAr"></div>`, null);
   const q=$('#pfAq'), ls=$('#pfAl'); let t=null, seq=0, found=[];
-  const run=async()=>{ const v=q.value.trim(), my=++seq; if(v.length<2){ $('#pfAr').innerHTML=''; $('#pfAs').textContent='Tippe einen Namen ein.'; return; }
+  const run=async()=>{ const v=q.value.trim(), my=++seq; if(v.length<2){ $('#pfAr').innerHTML=''; $('#pfAs').textContent=''; return; }
     $('#pfAs').textContent='Suche läuft …';
     try{ const p=new URLSearchParams(); p.set('name',v); p.set('pagination:page',1); p.set('pagination:itemsPerPage',60);
       const res=await apiL(ls.value,'/cards?'+p.toString().replace(/%3A/g,':')); if(my!==seq) return;
       found=(res||[]).filter(c=>c.image);
-      $('#pfAs').textContent=found.length?`${found.length} Treffer – Karte antippen`:'Keine Treffer mit Bild. Andere Sprache probieren?';
+      $('#pfAs').textContent=found.length?`${found.length} Treffer`:'Keine Treffer';
       $('#pfAr').innerHTML=found.map((c,i)=>`<button data-i="${i}"><div class="ph"><img src="${esc(c.image)}/low.webp" alt="" loading="lazy"></div><span><b>${esc(c.name)}</b></span><span>${esc(setNameOf(c.id))} · ${esc(c.localId)}</span></button>`).join('');
-    }catch(e){ if(my===seq) $('#pfAs').textContent='Suche fehlgeschlagen – Internetverbindung prüfen.'; } };
+    }catch(e){ if(my===seq) $('#pfAs').textContent='Keine Verbindung'; } };
   q.oninput=()=>{ clearTimeout(t); t=setTimeout(run,350); }; ls.onchange=run;
   $('#pfAr').onclick=e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const c=found[+b.dataset.i]; pfAddDetail({id:c.id,lang:ls.value,name:c.name,localId:c.localId,img:c.image},target.id); };
   setTimeout(()=>q.focus(),60);
@@ -3114,7 +3106,7 @@ async function pfAddDetail(c,pfId){
   const st={variant:'normal', qty:1, pfId, info:null};
   const paint=()=>{ const d=st.info?.det, cm=d?.pricing?.cardmarket||null, rev=st.variant==='reverse', cur=pfPrice(cm,rev), hasRev=!!(d?.variants?.reverse || cmPick(cm,'trend',true));
     setSheet(`<div class="pf-det"><img src="${esc(c.img||d?.image||'')}/low.webp" alt=""><div><h3>${lgBadge(lang)} ${esc(c.name)}</h3><div class="hint">${esc([d?.set?.name||c.setName||setNameOf(c.id), c.localId&&('Nr. '+c.localId), d?.rarity].filter(Boolean).join(' · '))}</div>
-      ${st.info?(cm?`<div class="hint" style="margin-top:6px">Aktuell <b>${cur?eur(cur):'–'}</b> (${esc(PF_REF[P.ref])})</div>${pfPriceGrid(cm,rev)}`:'<div class="hint" style="margin-top:6px">Für diese Karte gibt es keinen Cardmarket-Preis.</div>'):'<div class="hint" style="margin-top:6px">Lade Preise …</div>'}</div></div>
+      ${st.info?(cm?`<div class="hint" style="margin-top:6px">Aktuell <b>${cur?eur(cur):'–'}</b> (${esc(PF_REF[P.ref])})</div>${pfPriceGrid(cm,rev)}`:'<div class="hint" style="margin-top:6px">Kein Preis</div>'):'<div class="hint" style="margin-top:6px">Lade Preise …</div>'}</div></div>
       <div class="pf-form">
         ${hasRev?`<div class="pfl full">Variante<span class="tseg" style="align-self:flex-start"><button type="button" role="radio" data-sh="var" data-v="normal" aria-checked="${!rev}">Standard</button><button type="button" role="radio" data-sh="var" data-v="reverse" aria-checked="${rev}">Reverse Holo</button></span></div>`:''}
         <div class="pfl">Anzahl<div class="stepper"><button type="button" data-sh="dec">−</button><span id="pfAqty">${st.qty}</span><button type="button" data-sh="inc">+</button></div></div>
@@ -3123,7 +3115,6 @@ async function pfAddDetail(c,pfId){
         <label>Zustand<select id="pfAcond">${CONDS.map(([v,l])=>`<option value="${v}"${(st.cond||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>
         ${P.order.length>1?`<label class="full">Portfolio<select id="pfApf">${P.order.map(id=>`<option value="${id}"${id===st.pfId?' selected':''}>${esc(P.portfolios[id].name)}</option>`).join('')}</select></label>`:''}
       </div>
-      <p class="hint" style="margin:0">Ohne Kaufpreis zählt die Karte zum Depotwert, aber nicht zu Einsatz und Gewinn.</p>
       <div class="pf-acts"><button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="save"${st.info?'':' disabled'}>Ins Portfolio</button></div>`, pfAddHandler);
   };
   const keep=()=>{ st.paid=$('#pfApaid')?.value; st.date=$('#pfAdate')?.value; st.cond=$('#pfAcond')?.value; if($('#pfApf')) st.pfId=$('#pfApf').value; };
@@ -3152,7 +3143,7 @@ function openPfRow(r){
     ${pfSparkFor(r)}`;
   if(r.src==='ms'){
     openSheet(head+`<div class="sw-list"><div class="mrow"><span>Anzahl</span><b>${r.qty}</b></div><div class="mrow"><span>Wert</span><b>${r.price?eur(r.value):'–'}</b></div>${r.cost!=null?`<div class="mrow"><span>Kaufpreis</span><b>${eur(r.cost)}</b></div><div class="mrow"><span>Gewinn / Verlust</span><b class="${dirCls(g)}">${g!=null?signEur(g):'–'}</b></div>`:''}</div>
-      <p class="hint" style="margin:0">Diese Karte kommt automatisch aus dem Masterset <b>${esc(r.col.name)}</b>. Anzahl und Kaufpreis änderst du dort (Lupe).</p>
+      <p class="hint" style="margin:0">Aus Masterset <b>${esc(r.col.name)}</b></p>
       <div class="pf-acts"><a class="btn" href="${esc(r.href)}" target="_blank" rel="noopener">Cardmarket ↗</a><button class="btn primary" data-sh="ms">Im Masterset öffnen</button></div>`,
       a=>{ if(a==='ms'){ closeSheet(); M.active=r.col.id; msEdit=null; saveM(); showM('masters'); } });
     return;
@@ -3165,7 +3156,7 @@ function openPfRow(r){
       <label>Zustand<select id="pfEcond">${CONDS.map(([v,l])=>`<option value="${v}"${(it.cond||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>
       ${P.order.length>1?`<label class="full">Portfolio<select id="pfEpf">${P.order.map(id=>`<option value="${id}"${id===f.id?' selected':''}>${esc(P.portfolios[id].name)}</option>`).join('')}</select></label>`:''}
     </div>
-    <div class="sw-list"><div class="mrow"><span>Wert</span><b>${r.price?eur(r.price*it.qty):'–'}</b></div><div class="mrow"><span>Gewinn / Verlust</span><b class="${g!=null?dirCls(g):''}">${g!=null?`${signEur(g)} (${signPct(r.cost?g/r.cost:null)})`:'Kaufpreis fehlt'}</b></div></div>
+    <div class="sw-list"><div class="mrow"><span>Wert</span><b>${r.price?eur(r.price*it.qty):'–'}</b></div><div class="mrow"><span>Gewinn / Verlust</span><b class="${g!=null?dirCls(g):''}">${g!=null?`${signEur(g)} (${signPct(r.cost?g/r.cost:null)})`:'–'}</b></div></div>
     <div class="pf-acts"><button class="btn danger${armed?' armed':''}" data-sh="del">${armed?'Wirklich entfernen?':'Entfernen'}</button><button class="btn" data-sh="sell">Verkauf erfassen</button></div>
     <div class="pf-acts"><a class="btn" href="${esc(r.href)}" target="_blank" rel="noopener">Cardmarket ↗</a><button class="btn primary" data-sh="save">Speichern</button></div>`, h);
   const h=(a)=>{
@@ -3184,7 +3175,6 @@ function openPfSell(r){
   const it=r.it, f=r.pf;
   openSheet(`<h3>Verkauf erfassen</h3><p class="hint" style="margin:0">${esc(it.name)} · ${esc(it.setName||'')} ${esc(it.localId||'')}${it.paid!=null?` · Kaufpreis ${eur(it.paid)}`:''}</p>
     <div class="pf-form"><label>Anzahl (von ${it.qty})<input type="number" id="pfSq" min="1" max="${it.qty}" value="${it.qty}"></label><label>Verkaufspreis pro Karte<input type="text" inputmode="decimal" id="pfSp" value="${r.price?fmtIn(r.price.toFixed(2)):''}"></label></div>
-    <p class="hint" style="margin:0">Der Gewinn wird als „Realisiert“ verbucht und die Anzahl verringert.</p>
     <div class="pf-acts"><button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="ok">Verkaufen</button></div>`, a=>{
     if(a!=='ok') return; const q=Math.max(1,Math.min(it.qty,parseInt($('#pfSq').value,10)||0)), p=parseEur($('#pfSp').value);
     if(p==null){ toast('Bitte einen Verkaufspreis eintragen'); return; }
@@ -3200,11 +3190,10 @@ function openPfSettings(isNew){
   const st={mode};
   const paint=()=>setSheet(`<h3>${isNew?'Neues Portfolio':'Portfolio bearbeiten'}</h3>
     <label class="lbl" for="pfSn">Name</label><input type="text" id="pfSn" value="${esc(f?f.name:'')}" placeholder="z. B. Investment, Graded, Japan" autocomplete="off">
-    <label class="lbl">Karten aus Mastersets übernehmen</label>
+    <label class="lbl">Mastersets einbeziehen</label>
     <span class="tseg" style="align-self:flex-start">${[['all','Alle'],['pick','Auswahl'],['none','Keine']].map(([v,l])=>`<button type="button" role="radio" data-sh="mode" data-v="${v}" aria-checked="${st.mode===v}">${l}</button>`).join('')}</span>
     ${st.mode==='pick'?(M.order.length?`<div class="pf-chk">${M.order.map(id=>{ const c=M.collections[id]; return c?`<label>${esc(c.name)}<input type="checkbox" data-col="${id}"${sel.has(id)?' checked':''}></label>`:''; }).join('')}</div>`:'<p class="hint" style="margin:0">Noch keine Mastersets angelegt.</p>'):''}
-    <p class="hint" style="margin:0">${st.mode==='all'?'Alles, was du in einem Masterset abhakst – auch künftige Mastersets –, erscheint automatisch in diesem Portfolio.':st.mode==='pick'?'Nur die gewählten Mastersets fließen ein.':'Nur Karten, die du hier selbst hinzufügst.'}</p>
-    <label class="lbl" for="pfSr">Preisbasis (für alle Portfolios)</label><select id="pfSr" class="full">${Object.entries(PF_REF).map(([k,v])=>`<option value="${k}"${P.ref===k?' selected':''}>${v}</option>`).join('')}</select>
+    <label class="lbl" for="pfSr">Preisbasis</label><select id="pfSr" class="full">${Object.entries(PF_REF).map(([k,v])=>`<option value="${k}"${P.ref===k?' selected':''}>${v}</option>`).join('')}</select>
     <div class="pf-acts">${!isNew&&P.order.length>1?`<button class="btn danger" data-sh="del">Löschen</button>`:''}<button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="save">${isNew?'Anlegen':'Speichern'}</button></div>`, h);
   const keep=()=>{ document.querySelectorAll('#shBody [data-col]').forEach(x=>{ if(x.checked) sel.add(x.dataset.col); else sel.delete(x.dataset.col); }); st.name=$('#pfSn').value; st.ref=$('#pfSr').value; };
   const h=(a,b)=>{ keep();
@@ -3280,7 +3269,7 @@ function initPWA(){
   try{ navigator.storage?.persist?.(); }catch(e){}
   // Online/Offline
   const net=()=>{ document.body.classList.toggle('offline',!navigator.onLine); };
-  addEventListener('online',()=>{ net(); toast('Wieder online'); }); addEventListener('offline',()=>{ net(); toast('Offline – Binder funktioniert, Suche und Preise brauchen Internet'); }); net();
+  addEventListener('online',()=>{ net(); toast('Wieder online'); }); addEventListener('offline',()=>{ net(); toast('Offline'); }); net();
   // Installieren: Android/Chrome/Edge über Systemdialog
   let deferred=null;
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; $('#installBtn').hidden=false; });
