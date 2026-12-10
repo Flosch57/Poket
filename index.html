@@ -172,6 +172,12 @@ html,body{overscroll-behavior-y:none}
 #installBar b{display:block;font-size:14px}
 #installBar .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
 @media (min-width:701px){ #installBar{left:auto;width:360px;bottom:20px} }
+#backupBar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:31;background:var(--glass,var(--panel));backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border:.5px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow-lg,0 10px 30px rgba(0,0,0,.35));display:flex;gap:10px;align-items:center;font-size:13.5px}
+#backupBar[hidden]{display:none}
+#backupBar div{flex:1;min-width:0}
+#backupBar b{display:block;font-size:14px}
+#backupBar span{color:var(--muted)}
+@media (min-width:701px){ #backupBar{left:auto;width:360px;bottom:20px} }
 #offlineDot{display:none;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:2px 8px}
 body.offline #offlineDot{display:inline-flex}
 @media (pointer:coarse){
@@ -1106,6 +1112,12 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
 .pf-al .bar i{background:color-mix(in srgb,var(--ink) 72%,transparent)}
 .pf-tag{background:var(--fill-2)}
 
+/* Preis-Einstellungen */
+.pr-list .mrow{width:100%;border:0;background:none;text-align:left;color:var(--ink);font:inherit}
+.pr-ck{opacity:0;color:var(--accent);font-weight:700}
+.pr-list [aria-checked=true] .pr-ck{opacity:1}
+.sw-list select{max-width:55%}
+.pf-link{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--fill-2);text-underline-offset:3px;cursor:pointer}
 @media print{
   @page{size:A4;margin:0}
   html,body{height:auto;background:#fff}
@@ -1149,11 +1161,13 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
       <label class="mrow bonly hctl">Fehlende ausgrauen <input type="checkbox" id="dimMissing"></label>
       <div class="msep bonly"></div>
       <div class="mrow" id="themeRow"><span>Darstellung</span><div class="tseg" role="radiogroup" aria-label="Darstellung"><button role="radio" data-theme-set="auto">Auto</button><button role="radio" data-theme-set="light">Hell</button><button role="radio" data-theme-set="dark">Dunkel</button></div></div>
+      <button class="mrow hctl" id="pricesBtn"><span>Preise</span><span class="mval"><span id="pricesVal"></span> <span class="chev">›</span></span></button>
       <button class="mrow hctl" id="soundBtn" aria-label="Töne an oder aus"></button>
       <button class="mrow hctl" id="updateBtn"><span>Nach Updates suchen</span><span class="mval"></span></button>
       <button class="mrow hctl" id="installBtn" hidden>App installieren <span class="chev">›</span></button>
+      <div class="mrow" id="backupRow"><span>Letzte Sicherung</span><span class="mval" id="backupVal">–</span></div>
       <div class="mbtns">
-        <button class="btn hctl" id="exportBtn">Export</button>
+        <button class="btn hctl" id="exportBtn">Sichern</button>
         <button class="btn hctl" id="importBtn">Import</button>
         <button class="btn bonly hctl" id="printBtn">Druckbogen</button>
       </div>
@@ -1165,19 +1179,6 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
       <div class="pane" style="gap:14px">
         <button class="btn primary" id="msNewBtn" style="justify-content:center;padding:9px 12px">+ Neues Masterset</button>
         <div id="msList" class="ms-list"></div>
-        <fieldset>
-          <legend>Preise</legend>
-          <label class="lbl" for="msPriceRef">Referenzpreis</label>
-          <select id="msPriceRef" class="full">
-            <option value="low">Günstigster Preis (ab)</option>
-            <option value="avg">Durchschnitt (aktuell)</option>
-            <option value="avg7">Durchschnitt 7 Tage</option>
-            <option value="avg30">Durchschnitt 30 Tage</option>
-            <option value="trend">Preistrend</option>
-          </select>
-          <label class="lbl" for="msCmLang">Cardmarket-Links öffnen in</label>
-          <select id="msCmLang" class="full"></select>
-        </fieldset>
       </div>
     </aside>
     <div class="ms-switch" id="msSwitch"></div>
@@ -1265,6 +1266,12 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
   <button class="btn small" id="installClose" aria-label="Hinweis schließen">✕</button>
 </div>
 
+<div id="backupBar" hidden role="dialog" aria-label="Sicherung">
+  <div><b>Sicherung</b><span id="backupMsg"></span></div>
+  <button class="btn primary small" id="backupGo">Sichern</button>
+  <button class="btn small" id="backupLater" aria-label="Später erinnern">✕</button>
+</div>
+
 <div id="printModal" hidden>
   <div class="pm-head">
     <h3>Druckbogen · A4, Kacheln 63 × 88 mm</h3>
@@ -1334,7 +1341,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
 
 <script>
 const $ = s => document.querySelector(s);
-const APP_VERSION = 'bp-15'; // gleich halten mit VERSION in sw.js
+const APP_VERSION = 'bp-18'; // gleich halten mit VERSION in sw.js
 const CW = 63, CH = 88, PAD = 6;
 const API = 'https://api.tcgdex.net/v2/';
 const LANGS = {de:'DE',en:'EN',fr:'FR',it:'IT',es:'ES',pt:'PT',ja:'JA'};
@@ -1343,6 +1350,34 @@ const blobCache = new Map();
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
+/* Sicherung: Zeitpunkt letzter Änderung / letzter Sicherung (localStorage) */
+const BK_DAYS=3, BK_DAY=864e5;
+const lsGet=k=>{ try{ return +localStorage.getItem(k)||0; }catch(e){ return 0; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,String(v)); }catch(e){} };
+let bkReady=false;
+function markChanged(){ if(bkReady) lsSet('bp_changed',Date.now()); }
+function agoText(t){ if(!t) return 'Noch nie'; const d=Math.floor((Date.now()-t)/BK_DAY);
+  if(d<1){ const sameDay=new Date(t).toDateString()===new Date().toDateString(); return sameDay?'Heute':'Gestern'; }
+  if(d===1) return 'Gestern'; if(d<30) return `Vor ${d} Tagen`; return new Date(t).toLocaleDateString('de-DE'); }
+function updBackupUI(){ const v=$('#backupVal'); if(v) v.textContent=agoText(lsGet('bp_backup')); }
+function checkBackup(){
+  const bar=$('#backupBar'); if(!bar) return;
+  const last=lsGet('bp_backup'), changed=lsGet('bp_changed'), snooze=lsGet('bp_backup_snooze'), now=Date.now();
+  const due = changed>last && now-Math.max(last,lsGet('bp_first'))>BK_DAYS*BK_DAY && now>snooze;
+  if(due){ $('#backupMsg').textContent = last ? `Letzte Sicherung: ${agoText(last).replace(/^V/,"v").replace(/^H/,"h").replace(/^G/,"g")}` : 'Noch keine Sicherung vorhanden'; }
+  bar.hidden=!due; if(due) $('#installBar').hidden=true;
+}
+function initBackup(){
+  if(!lsGet('bp_first')){ const hasData=M.order.length || Object.values(P.portfolios).some(f=>f.items.length) || BI.list.some(b=>b.count);
+    lsSet('bp_first', hasData ? 1 : Date.now()); if(hasData && !lsGet('bp_changed')) lsSet('bp_changed',Date.now()); }
+  bkReady=true; updBackupUI();
+  $('#backupGo').onclick=()=>$('#exportBtn').click();
+  $('#backupLater').onclick=()=>{ lsSet('bp_backup_snooze',Date.now()+BK_DAY); $('#backupBar').hidden=true; };
+  setTimeout(checkBackup,1200);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkBackup(); });
+}
+function backupDone(){ lsSet('bp_backup',Date.now()); updBackupUI(); $('#backupBar').hidden=true; toast('Gesichert'); }
+
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2400); }
 
 /* ---------- storage (IndexedDB, Fallback localStorage) ---------- */
@@ -1352,7 +1387,7 @@ const store = {
   async get(k){ try{ const db=await this.open(); return await new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }catch(e){ try{ return JSON.parse(localStorage.getItem('bp_'+k)); }catch(_){ return null; } } },
   async set(k,v){ try{ const db=await this.open(); await new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){ try{ localStorage.setItem('bp_'+k, JSON.stringify(v)); }catch(_){ if(!store.warned){ store.warned=true; toast('Speichern nicht möglich – bitte Export nutzen'); } } } }
 };
-let saveT; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>store.set('state', S), 400); }
+let saveT; function save(){ markChanged(); clearTimeout(saveT); saveT=setTimeout(()=>store.set('state', S), 400); }
 function commit(){ save(); renderAll(); }
 
 /* ---------- state ---------- */
@@ -1716,7 +1751,7 @@ function bigWin(title,text,medal){ $('#bwMedal').textContent=medal; $('#bwTitle'
 function updateSoundBtn(){ const b=$('#soundBtn'); if(!b) return; b.innerHTML=`<span>Töne</span><span class="mval">${M.sound?'An':'Aus'} <svg><use href="#${M.sound?'i-sound':'i-mute'}"/></svg></span>`; b.setAttribute('aria-pressed',M.sound); b.title=M.sound?'Töne ausschalten':'Töne einschalten'; }
 
 /* ---------- Mastersets (mehrsprachig) ---------- */
-let M = {collections:{}, order:[], active:null, priceRef:'low', cmLang:'auto', view:'binder', sound:true, group:'lang'};
+let M = {collections:{}, order:[], active:null, priceRef:'low', cmLang:'auto', cmCond:'2', view:'binder', sound:true, group:'lang'};
 const msData = {}; const setsByLang = {};
 let msBusy=false, msForce=false, msLoading=null, msFilter='all', msQuery='', msSort='num', msSrc='all', msEdit=null;
 let msIns='goals';
@@ -1725,10 +1760,13 @@ const LANG_INFO={de:['Deutsch','DE',3],en:['Englisch','EN',1],fr:['Französisch'
 const ASIAN=['ja','ko','zh-tw','zh-cn'];
 const lgBadge = l => `<span class="lg lg-${LANG_INFO[l]?l:'x'}" title="${esc(LANG_INFO[l]?.[0]||l)}">${esc(LANG_INFO[l]?.[1]||l)}</span>`;
 const VAR_LABEL={base:'Karte',normal:'Normal',holo:'Holo',reverse:'Reverse',firstEdition:'1. Ed.',wPromo:'W-Promo'};
-const REF_LABEL={low:'günstigster Preis',avg:'Durchschnitt',avg7:'Ø 7 Tage',avg30:'Ø 30 Tage',trend:'Preistrend'};
+const REFS=[['low','Günstigster Preis','ab'],['trend','Preistrend','Trend'],['avg1','Durchschnitt 1 Tag','Ø 1 Tag'],['avg7','Durchschnitt 7 Tage','Ø 7 Tage'],['avg30','Durchschnitt 30 Tage','Ø 30 Tage'],['avg','Durchschnitt aktuell','Ø aktuell']];
+const REF_LABEL=Object.fromEntries(REFS.map(r=>[r[0],r[2]]));
+const CM_COUNTRY={'':'Alle Länder','7':'Deutschland'};
+const CM_COND={'':'Alle','1':'Mint','2':'Near Mint','3':'Excellent','4':'Good','5':'Light Played','6':'Played'};
 const RARE=/illustration|secret|hyper|ultra|shiny|gold|special|rainbow|amazing|radiant|ace spec|full art|crown|\b(sar|sr|ur|hr|ar|chr|csr|ssr|s|sa)\b/i;
 const DAY=864e5;
-let msSaveT; function saveM(){ clearTimeout(msSaveT); msSaveT=setTimeout(()=>store.set('masters',M),300); }
+let msSaveT; function saveM(){ markChanged(); clearTimeout(msSaveT); msSaveT=setTimeout(()=>store.set('masters',M),300); }
 const eur = v => v==null ? '–' : v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const srcKey = (l,id) => 'ms2_'+l+'_'+id;
 const ownKey = c => c.lang+'|'+c.id;
@@ -1746,6 +1784,9 @@ function adoptMasters(m){
   }
   delete out.sets;
   if(out.cmLang!=='auto' && !LANG_INFO[out.cmLang]) out.cmLang='auto';
+  if(!REF_LABEL[out.priceRef]) out.priceRef='low';
+  if(!((out.cmCountry||'') in CM_COUNTRY)) out.cmCountry='';
+  if(out.cmCond==null || !(out.cmCond in CM_COND)) out.cmCond='2';
   Object.values(out.collections).forEach(c=>{ c.wish=c.wish||{}; c.log=c.log||[]; c.owned=c.owned||{}; });
   out.order=out.order.filter(id=>out.collections[id]);
   M=out;
@@ -1815,8 +1856,10 @@ function cmUrl(name,code,lang){ const n = M.cmLang==='auto' ? (LANG_INFO[lang]?.
   return `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent((name+' '+(code||'')).trim())}&language=${n}`; }
 /* Direkt zur Kartenseite mit allen Angeboten: Cardmarket-Produkt-ID (kommt von TCGdex mit den Preisen).
    Ohne ID bleibt die Suche als Rückfall. */
-const cmProduct = id => `https://www.cardmarket.com/de/Pokemon/Products?idProduct=${encodeURIComponent(id)}`;
-function cmHref(cm,name,code,lang){ return cm?.idProduct ? cmProduct(cm.idProduct) : cmUrl(name,code,lang); }
+function cmLangNo(lang){ return M.cmLang==='auto' ? LANG_INFO[lang]?.[2] : LANG_INFO[M.cmLang]?.[2]; }
+function cmProduct(id,lang){ const q=new URLSearchParams({idProduct:id}); const n=cmLangNo(lang); if(n) q.set('language',n); if(M.cmCountry) q.set('sellerCountry',M.cmCountry); if(M.cmCond) q.set('minCondition',M.cmCond);
+  return `https://www.cardmarket.com/de/Pokemon/Products?${q}`; }
+function cmHref(cm,name,code,lang){ return cm?.idProduct ? cmProduct(cm.idProduct,lang) : cmUrl(name,code,lang); }
 function cmLink(c){ return cmHref(c.cm,cmName(c),cmCode(c),c.lang); }
 function cardsInScope(d,col){ if(col.secrets!==false || !d.set.official) return d.cards; return d.cards.filter(c=>{ const n=parseInt(c.localId,10); return isNaN(n) || n<=d.set.official; }); }
 function colStats(col,datas){
@@ -1844,7 +1887,6 @@ function renderMsSide(){
   const sw=$('#msSwitch');
   if(sw) sw.innerHTML=(cols.length?`<div class="msw-total"><small>Gesamt</small><b>${eur(totV)}</b></div>`:'')+cols.map(c=>{ const st=c.stats||{have:0,total:0}, p=st.total?st.have/st.total:0;
     return `<button class="msw" data-col="${c.id}" aria-current="${c.id===M.active && !msEdit}">${miniRing(p)}<span style="min-width:0"><b>${esc(c.name)}</b><small>${st.total?Math.round(p*100)+' %':'neu'}</small></span></button>`; }).join('')+`<button class="msw-new" data-swnew="1">+ Neu</button>`;
-  $('#msPriceRef').value=M.priceRef; $('#msCmLang').value=M.cmLang;
 }
 /* ----- Hauptansicht ----- */
 async function renderMasters(){
@@ -2083,6 +2125,29 @@ function cellHTML(c,col,just){
   return `<div class="mb-wrap" data-key="${esc(k)}"><button class="${cls}" data-ms="all" aria-label="${esc(c.name)} ${esc(c.localId)}">${c.image?`<img src="${esc(c.image)}/low.webp" loading="lazy" alt="">`:''}${n===ents.length?'':`<span class="mb-num">${esc(c.localId)}</span>`}${col.sources.length>1?lgBadge(c.lang):''}</button><button class="ibtn zoom" data-ms="zoom" aria-label="Karte groß ansehen"><svg><use href="#i-zoom"/></svg></button></div>`;
 }
 
+/* Preis-Einstellungen (gelten für Mastersets und Portfolio) */
+function updPricesBtn(){ const v=$('#pricesVal'); if(v) v.textContent=REF_LABEL[M.priceRef]||''; }
+function openPriceSettings(){
+  const paint=()=>{ const html=`<h3>Preise</h3>
+    <label class="lbl">Preisgrundlage</label>
+    <div class="sw-list pr-list">${REFS.map(([k,l])=>`<button class="mrow" data-sh="ref" data-v="${k}" aria-checked="${M.priceRef===k}"><span>${l}</span><span class="pr-ck">✓</span></button>`).join('')}</div>
+    <label class="lbl">Cardmarket-Angebote</label>
+    <div class="sw-list">
+      <label class="mrow">Kartensprache<select id="prLang"><option value="auto">Wie die Karte</option>${Object.entries(LANG_INFO).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('')}</select></label>
+      <label class="mrow">Verkäufer aus<select id="prCountry">${Object.entries(CM_COUNTRY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label class="mrow">Zustand mind.<select id="prCond">${Object.entries(CM_COND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+    </div>
+    <p class="hint" style="margin:0">Preise: Cardmarket-Übersicht, alle Länder und Sprachen</p>`;
+    if($('#sheet').hidden) openSheet(html,h); else { $('#shBody').innerHTML=html; sheetHandler=h; }
+    $('#prLang').value=M.cmLang; $('#prCountry').value=M.cmCountry||''; $('#prCond').value=M.cmCond??'2';
+    $('#prLang').onchange=e=>{ M.cmLang=e.target.value; changed(); };
+    $('#prCountry').onchange=e=>{ M.cmCountry=e.target.value; changed(); };
+    $('#prCond').onchange=e=>{ M.cmCond=e.target.value; changed(); }; };
+  const changed=()=>{ saveM(); updPricesBtn(); if(M.view==='masters') renderMasters(); if(M.view==='portfolio') renderPortfolio(); };
+  const h=(a,b)=>{ if(a==='ref'){ M.priceRef=b.dataset.v; changed(); paint(); sfx('place'); } };
+  paint();
+}
+
 /* Bottom-Sheet */
 let sheetHandler=null;
 function openSheet(html,handler){ $('#shBody').innerHTML=html; sheetHandler=handler||null; const s=$('#sheet'); s.hidden=false; const p=s.querySelector('.sh-panel'); p.style.animation='none'; void p.offsetWidth; p.style.animation=''; }
@@ -2127,8 +2192,6 @@ function listText(col,datas,kind){
 function openMore(col,datas){
   const st=colStats(col,datas);
   openSheet(`<h3>Mehr</h3>
-  <div class="mgrid"><label>Referenzpreis<select id="shRef">${[['low','Günstigster Preis'],['avg','Durchschnitt'],['avg7','Ø 7 Tage'],['avg30','Ø 30 Tage'],['trend','Preistrend']].map(([v,l])=>`<option value="${v}" ${M.priceRef===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  <label>Cardmarket-Links<select id="shCm"><option value="auto">Sprache der Karte</option>${Object.entries(LANG_INFO).map(([k,v])=>`<option value="${k}" ${M.cmLang===k?'selected':''}>${esc(v[0])}</option>`).join('')}</select></label></div>
   <div class="sw-list">
     <label class="mrow">Reverse Holos mitzählen <input type="checkbox" data-cfg="reverse" ${col.reverse?'checked':''}></label>
     <label class="mrow">Varianten einzeln zählen <input type="checkbox" data-cfg="variants" ${col.variants?'checked':''}></label>
@@ -2140,8 +2203,10 @@ function openMore(col,datas){
     <button data-sh="cp-wish">Wunschliste kopieren <small>${st.wishN} Karten · ${eur(st.wishSum)}</small></button>
     <button data-sh="tobinder">Als eigenen Binder speichern <small>›</small></button>
     <button data-sh="edit">Sprachen und Sets bearbeiten <small>›</small></button>
+    <button data-sh="prices">Preise <small>${esc(REF_LABEL[M.priceRef]||'')} ›</small></button>
     <button data-sh="refresh">Preise aktualisieren <small>›</small></button>
   </div>`, async a=>{
+    if(a==='prices'){ openPriceSettings(); return; }
     if(a.startsWith('cp-')){ const kind=a.slice(3), lines=listText(col,datas,kind); if(!lines.length){ toast('Diese Liste ist leer'); return; }
       const txt=`${col.name} – ${({missing:'Fehlliste',dupes:'Tauschliste',wish:'Wunschliste'})[kind]}\n`+lines.join('\n');
       try{ await navigator.clipboard.writeText(txt); closeSheet(); toast(`${lines.length} Zeilen kopiert`); sfx('place'); }
@@ -2568,9 +2633,6 @@ function setView(v){
 }
 function bindMasters(){
   document.querySelectorAll('#rail [data-view]').forEach(b=>b.onclick=()=>{ if(M.view!==b.dataset.view){ sfx('flip'); setView(b.dataset.view); } });
-  $('#msCmLang').innerHTML='<option value="auto">Sprache der Karte</option>'+Object.entries(LANG_INFO).map(([k,v])=>`<option value="${k}">${esc(v[0])}</option>`).join('');
-  $('#msPriceRef').onchange=e=>{ M.priceRef=e.target.value; saveM(); renderMasters(); };
-  $('#msCmLang').onchange=e=>{ M.cmLang=e.target.value; saveM(); renderMasters(); };
   $('#msNewBtn').onclick=()=>startEdit(null);
   $('#msList').onclick=e=>{ const b=e.target.closest('[data-col]'); if(!b) return; msEdit=null; M.active=b.dataset.col; msSrc='all'; saveM(); sfx('flip'); renderMasters(); if(isPhone()) $('#msMain').scrollIntoView({behavior:reduceMotion?'auto':'smooth'}); };
   const main=$('#msMain');
@@ -2647,6 +2709,8 @@ function bindMasters(){
   $('#sheet').onclick=e=>{ const b=e.target.closest('[data-sh]'); if(!b) return; if(b.dataset.sh==='close'){ closeSheet(); return; } if(sheetHandler) sheetHandler(b.dataset.sh,b); };
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#sheet').hidden) closeSheet(); });
   $('#soundBtn').onclick=()=>{ M.sound=!M.sound; saveM(); updateSoundBtn(); if(M.sound) sfx('place'); };
+  $('#pricesBtn').onclick=()=>{ $('#app>header').classList.remove('open'); openPriceSettings(); };
+  updPricesBtn();
   bindLongPress(); bindBinderView(); bindScanner();
   $('#scanFab').onclick=()=>openScanner();
   bindTilt(); addEventListener('resize',()=>{ sizeFx(); updTitle(); }); sizeFx(); updateSoundBtn();
@@ -2792,12 +2856,13 @@ function bind(){
   // export/import
   $('#exportBtn').onclick=async()=>{
     const others=(await Promise.all(BI.list.filter(b=>b.id!==S.id).map(b=>store.get('binder_'+b.id)))).filter(Boolean);
-    const json=JSON.stringify({...S, masters:M, portfolio:P, binders:others}), name=(S.name||'binder').replace(/[^\w\-äöüÄÖÜß ]+/g,'')+'.binder.json';
-    // iPhone: Teilen-Menü (AirDrop, Dateien sichern …)
-    try{ const f=new File([json],name,{type:'application/json'}); if(isPhone()&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); return; } }catch(e){ if(e.name==='AbortError') return; }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+    const d=new Date(), pad=n=>String(n).padStart(2,'0');
+    const json=JSON.stringify({...S, masters:M, portfolio:P, binders:others, savedAt:d.toISOString()}), name=`Binderplaner ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.binder.json`;
+    // iPhone/iPad: Teilen-Menü → „In Dateien sichern“ (iCloud Drive)
+    try{ const f=new File([json],name,{type:'application/json'}); if((isPhone()||matchMedia('(pointer:coarse)').matches)&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); backupDone(); return; } }catch(e){ if(e.name==='AbortError') return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); backupDone(); };
   $('#importBtn').onclick=()=>$('#importFile').click();
-  $('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.pages)) throw 0; S=Object.assign({gap:3,spine:30,lang:'de',arts:[],spread:0},d); if(d.masters){ const v=M.view; adoptMasters(d.masters); M.view=v; saveM(); if(M.view==='masters') renderMasters(); } if(d.portfolio){ adoptPortfolio(d.portfolio); pfReady=false; saveP(); if(M.view==='portfolio') showPortfolio(); } delete S.masters; delete S.portfolio; if(!S.id) S.id=uid(); if(Array.isArray(d.binders)){ for(const b of d.binders){ if(!b||!Array.isArray(b.pages)) continue; b.id=b.id||uid(); await store.set('binder_'+b.id,b); if(!BI.list.some(x=>x.id===b.id)) BI.list.push({id:b.id,name:b.name,count:binderCount(b)}); } } delete S.binders; if(!BI.list.some(x=>x.id===S.id)) BI.list.unshift({id:S.id,name:S.name,count:binderCount(S)}); saveBI(); blobCache.clear(); sel=null; activeArt=null; normalize(); commit(); toast('Binder importiert'); }catch(_){ toast('Datei ist kein Binderplaner-Export'); } e.target.value=''; };
+  $('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.pages)) throw 0; S=Object.assign({gap:3,spine:30,lang:'de',arts:[],spread:0},d); if(d.masters){ const v=M.view; adoptMasters(d.masters); M.view=v; saveM(); if(M.view==='masters') renderMasters(); } if(d.portfolio){ adoptPortfolio(d.portfolio); pfReady=false; saveP(); if(M.view==='portfolio') showPortfolio(); } delete S.masters; delete S.portfolio; delete S.savedAt; if(!S.id) S.id=uid(); if(Array.isArray(d.binders)){ for(const b of d.binders){ if(!b||!Array.isArray(b.pages)) continue; b.id=b.id||uid(); await store.set('binder_'+b.id,b); if(!BI.list.some(x=>x.id===b.id)) BI.list.push({id:b.id,name:b.name,count:binderCount(b)}); } } delete S.binders; if(!BI.list.some(x=>x.id===S.id)) BI.list.unshift({id:S.id,name:S.name,count:binderCount(S)}); saveBI(); blobCache.clear(); sel=null; activeArt=null; normalize(); commit(); toast('Binder importiert'); }catch(_){ toast('Datei ist kein Binderplaner-Export'); } e.target.value=''; };
 
   // print
   $('#printBtn').onclick=()=>{ $('#skipCards').checked=S.skipCards; $('#cutLines').checked=S.cutLines; buildPrint(); $('#printModal').hidden=false; };
@@ -2840,7 +2905,6 @@ function bindTheme(){
    Preise: Cardmarket-Preisübersicht (EUR) über TCGdex. Die App merkt sich jeden Tag
    Depotwert, Einsatz und den Preis jeder Karte – daraus entstehen Kurve und Top-Mover. */
 let P = null;
-const PF_REF={trend:'Preistrend',avg30:'Ø 30 Tage',avg7:'Ø 7 Tage',avg:'Durchschnitt',low:'Günstigster Preis (ab)'};
 const PF_RANGES={'1W':7,'1M':30,'3M':91,'1J':365,'Max':1e6};
 const PF_RLABEL={'1W':'1 Woche','1M':'1 Monat','3M':'3 Monate','1J':'1 Jahr','Max':'gesamt'};
 const PF_PER={'1T':1,'7T':7,'30T':30};
@@ -2863,16 +2927,15 @@ function adoptPortfolio(p){
   if(!P.order.length) newPf('Meine Sammlung','all');
   if(P.active!=='all' && !P.portfolios[P.active]) P.active=P.order[0];
   if(P.active==='all' && P.order.length<2) P.active=P.order[0];
-  if(!PF_REF[P.ref]) P.ref='trend';
 }
-let pfSaveT; function saveP(){ clearTimeout(pfSaveT); pfSaveT=setTimeout(()=>store.set('portfolio',P),300); }
+let pfSaveT; function saveP(){ markChanged(); clearTimeout(pfSaveT); pfSaveT=setTimeout(()=>store.set('portfolio',P),300); }
 function pfCols(f){ const ids=f.masters==='all'?M.order:(f.masters||[]); return ids.map(id=>M.collections[id]).filter(Boolean); }
 function pfActive(){ return P.active==='all'?'all':P.portfolios[P.active]; }
 function pfList(pf){ return pf==='all'?P.order.map(id=>P.portfolios[id]):[pf]; }
 
 /* Preise */
 function cmPick(cm,ref,rev){ if(!cm) return null; const ks=rev?[ref+'-holo',ref+'Holo','reverseHolo'+ref[0].toUpperCase()+ref.slice(1)]:[ref]; for(const k of ks){ const v=cm[k]; if(typeof v==='number'&&v>0) return v; } return null; }
-function pfPrice(cm,rev){ for(const r of [P.ref,'trend','avg7','avg30','avg','low']){ const v=cmPick(cm,r,rev); if(v) return v; } return null; }
+function pfPrice(cm,rev){ for(const r of [M.priceRef,'trend','avg7','avg30','avg','low']){ const v=cmPick(cm,r,rev); if(v) return v; } return null; }
 
 /* Alle Positionen eines Portfolios (oder aller) */
 function pfRows(pf){
@@ -2991,7 +3054,7 @@ function renderPortfolio(){
       <div><small>Realisiert</small><b class="${st.hasSales?dirCls(st.realized):''}">${st.hasSales?signEur(st.realized):'–'}</b><span></span></div>
       <div><small>Positionen</small><b>${st.pos}</b><span>${st.cards} Karte${st.cards===1?'':'n'}</span></div>
     </div>
-    <p class="pf-note">Cardmarket · ${esc(PF_REF[P.ref])}${P.lastRefresh?` · ${ago(P.lastRefresh)}`:''}${st.noPrice?` · ${st.noPrice} ohne Preis`:''}${est?' · ≈ geschätzt':''}</p>
+    <p class="pf-note"><button class="pf-link" data-pf="prices">Cardmarket · ${esc(REF_LABEL[M.priceRef])}</button>${P.lastRefresh?` · ${ago(P.lastRefresh)}`:''}${st.noPrice?` · ${st.noPrice} ohne Preis`:''}${est?' · ≈ geschätzt':''}</p>
     <div class="pf-status" id="pfStatus"></div>
   </section>`;
 
@@ -3106,7 +3169,7 @@ async function pfAddDetail(c,pfId){
   const st={variant:'normal', qty:1, pfId, info:null};
   const paint=()=>{ const d=st.info?.det, cm=d?.pricing?.cardmarket||null, rev=st.variant==='reverse', cur=pfPrice(cm,rev), hasRev=!!(d?.variants?.reverse || cmPick(cm,'trend',true));
     setSheet(`<div class="pf-det"><img src="${esc(c.img||d?.image||'')}/low.webp" alt=""><div><h3>${lgBadge(lang)} ${esc(c.name)}</h3><div class="hint">${esc([d?.set?.name||c.setName||setNameOf(c.id), c.localId&&('Nr. '+c.localId), d?.rarity].filter(Boolean).join(' · '))}</div>
-      ${st.info?(cm?`<div class="hint" style="margin-top:6px">Aktuell <b>${cur?eur(cur):'–'}</b> (${esc(PF_REF[P.ref])})</div>${pfPriceGrid(cm,rev)}`:'<div class="hint" style="margin-top:6px">Kein Preis</div>'):'<div class="hint" style="margin-top:6px">Lade Preise …</div>'}</div></div>
+      ${st.info?(cm?`<div class="hint" style="margin-top:6px">Aktuell <b>${cur?eur(cur):'–'}</b> (${esc(REF_LABEL[M.priceRef])})</div>${pfPriceGrid(cm,rev)}`:'<div class="hint" style="margin-top:6px">Kein Preis</div>'):'<div class="hint" style="margin-top:6px">Lade Preise …</div>'}</div></div>
       <div class="pf-form">
         ${hasRev?`<div class="pfl full">Variante<span class="tseg" style="align-self:flex-start"><button type="button" role="radio" data-sh="var" data-v="normal" aria-checked="${!rev}">Standard</button><button type="button" role="radio" data-sh="var" data-v="reverse" aria-checked="${rev}">Reverse Holo</button></span></div>`:''}
         <div class="pfl">Anzahl<div class="stepper"><button type="button" data-sh="dec">−</button><span id="pfAqty">${st.qty}</span><button type="button" data-sh="inc">+</button></div></div>
@@ -3193,18 +3256,15 @@ function openPfSettings(isNew){
     <label class="lbl">Mastersets einbeziehen</label>
     <span class="tseg" style="align-self:flex-start">${[['all','Alle'],['pick','Auswahl'],['none','Keine']].map(([v,l])=>`<button type="button" role="radio" data-sh="mode" data-v="${v}" aria-checked="${st.mode===v}">${l}</button>`).join('')}</span>
     ${st.mode==='pick'?(M.order.length?`<div class="pf-chk">${M.order.map(id=>{ const c=M.collections[id]; return c?`<label>${esc(c.name)}<input type="checkbox" data-col="${id}"${sel.has(id)?' checked':''}></label>`:''; }).join('')}</div>`:'<p class="hint" style="margin:0">Noch keine Mastersets angelegt.</p>'):''}
-    <label class="lbl" for="pfSr">Preisbasis</label><select id="pfSr" class="full">${Object.entries(PF_REF).map(([k,v])=>`<option value="${k}"${P.ref===k?' selected':''}>${v}</option>`).join('')}</select>
     <div class="pf-acts">${!isNew&&P.order.length>1?`<button class="btn danger" data-sh="del">Löschen</button>`:''}<button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="save">${isNew?'Anlegen':'Speichern'}</button></div>`, h);
-  const keep=()=>{ document.querySelectorAll('#shBody [data-col]').forEach(x=>{ if(x.checked) sel.add(x.dataset.col); else sel.delete(x.dataset.col); }); st.name=$('#pfSn').value; st.ref=$('#pfSr').value; };
+  const keep=()=>{ document.querySelectorAll('#shBody [data-col]').forEach(x=>{ if(x.checked) sel.add(x.dataset.col); else sel.delete(x.dataset.col); }); st.name=$('#pfSn').value; };
   const h=(a,b)=>{ keep();
-    if(a==='mode'){ st.mode=b.dataset.v; paint(); $('#pfSn').value=st.name; $('#pfSr').value=st.ref; return; }
+    if(a==='mode'){ st.mode=b.dataset.v; paint(); $('#pfSn').value=st.name; return; }
     if(a==='del'){ if(!armed){ armed=true; b.classList.add('armed'); b.textContent=`„${f.name}“ wirklich löschen?`; return; } delete P.portfolios[f.id]; P.order=P.order.filter(x=>x!==f.id); P.active=P.order[0]; saveP(); closeSheet(); toast('Portfolio gelöscht'); renderPortfolio(); return; }
     if(a==='save'){ const name=(st.name||'').trim()||(isNew?'Portfolio '+(P.order.length+1):f.name);
       const masters=st.mode==='all'?'all':st.mode==='pick'?[...sel].filter(id=>M.collections[id]):[];
       const t=isNew?newPf(name,masters):f; t.name=name; t.masters=masters; P.active=t.id;
-      const refChanged=P.ref!==st.ref; P.ref=st.ref;
       saveP(); closeSheet(); if(isNew){ sfx('mile'); toast('Portfolio angelegt'); }
-      if(refChanged) toast('Preisbasis: '+PF_REF[P.ref]);
       pfReady=false; renderPortfolio(); pfSync(); }
   };
   paint();
@@ -3222,6 +3282,7 @@ function bindPortfolio(){
     if(a==='add') openPfAdd();
     if(a==='new') openPfSettings(true);
     if(a==='settings') openPfSettings(false);
+    if(a==='prices') openPriceSettings();
     if(a==='refresh') pfRefresh(true);
   };
   main.oninput=e=>{ if(e.target.id==='pfQ'){ pfQ=e.target.value.trim(); renderPfList(); } };
@@ -3292,7 +3353,7 @@ function initPWA(){
   adoptPortfolio(await store.get('portfolio'));
   await loadBinderIndex();
   document.body.dataset.m = ['masters','portfolio'].includes(M.view) ? M.view : 'binder';
-  bind(); bindMasters(); bindTheme(); bindPortfolio(); $('#langSel').value=S.lang; renderAll(); setView(M.view||'binder'); initPWA();
+  bind(); bindMasters(); bindTheme(); bindPortfolio(); $('#langSel').value=S.lang; renderAll(); setView(M.view||'binder'); initPWA(); initBackup();
   await loadSets(); loadArtists(); loadRarities();
   if(!saved){ $('#q').value='Pikachu'; search(); }
 })();
