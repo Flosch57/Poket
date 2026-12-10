@@ -1339,7 +1339,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
 
 <script>
 const $ = s => document.querySelector(s);
-const APP_VERSION = 'bp-13'; // gleich halten mit VERSION in sw.js
+const APP_VERSION = 'bp-14'; // gleich halten mit VERSION in sw.js
 const CW = 63, CH = 88, PAD = 6;
 const API = 'https://api.tcgdex.net/v2/';
 const LANGS = {de:'DE',en:'EN',fr:'FR',it:'IT',es:'ES',pt:'PT',ja:'JA'};
@@ -1818,7 +1818,11 @@ function cmName(c){ const d=dataOf(c); return d?.en?.names?.[c.id] || (c.dexId?.
 function cmCode(c){ const d=dataOf(c); return d?.en?.code || d?.set?.code || (ASIAN.includes(c.lang)?setIdOf(c):''); }
 function cmUrl(name,code,lang){ const n = M.cmLang==='auto' ? (LANG_INFO[lang]?.[2]||1) : (LANG_INFO[M.cmLang]?.[2]||1);
   return `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent((name+' '+(code||'')).trim())}&language=${n}`; }
-function cmLink(c){ return cmUrl(cmName(c),cmCode(c),c.lang); }
+/* Direkt zur Kartenseite mit allen Angeboten: Cardmarket-Produkt-ID (kommt von TCGdex mit den Preisen).
+   Ohne ID bleibt die Suche als Rückfall. */
+const cmProduct = id => `https://www.cardmarket.com/de/Pokemon/Products?idProduct=${encodeURIComponent(id)}`;
+function cmHref(cm,name,code,lang){ return cm?.idProduct ? cmProduct(cm.idProduct) : cmUrl(name,code,lang); }
+function cmLink(c){ return cmHref(c.cm,cmName(c),cmCode(c),c.lang); }
 function cardsInScope(d,col){ if(col.secrets!==false || !d.set.official) return d.cards; return d.cards.filter(c=>{ const n=parseInt(c.localId,10); return isNaN(n) || n<=d.set.official; }); }
 function colStats(col,datas){
   let total=0,have=0,vHave=0,vMiss=0,noPrice=0,wishSum=0,wishN=0,dupN=0,dupV=0,paid=0,paidVal=0,hasPaid=false,graded=0; const per=[];
@@ -2497,7 +2501,7 @@ function paintPlain(enter){
     const d=info.det, p=d?.pricing?.cardmarket, f=v=>typeof v==='number'&&v>0?eur(v):'–';
     el.innerHTML=[d?.rarity&&`Seltenheit: <b>${esc(d.rarity)}</b>`, d?.illustrator&&`Artist: <b>${esc(d.illustrator)}</b>`,
       p?`Cardmarket: ab <b>${f(p.low)}</b> · Trend <b>${f(p.trend)}</b> · Ø 30 Tage <b>${f(p.avg30)}</b>${p['low-holo']>0?` · Reverse ab <b>${f(p['low-holo'])}</b>`:''}`:'Kein Cardmarket-Preis vorhanden.'].filter(Boolean).join('<br>');
-    const a=$('#plCm'); if(a) a.href=cmUrl(info.enName||c.name, info.code, lang);
+    const a=$('#plCm'); if(a) a.href=cmHref(p, info.enName||c.name, info.code, lang);
   });
 }
 function paintInspect(enter){
@@ -2882,7 +2886,7 @@ function pfRows(pf){
   const rows=[], seenCol=new Set();
   pfList(pf).forEach(f=>{
     f.items.forEach(it=>{ const rev=it.variant==='reverse', price=pfPrice(it.cm,rev);
-      rows.push({src:'own', pf:f, it, key:it.lang+'|'+it.cardId+'|'+(rev?'r':'n'), lang:it.lang, id:it.cardId, name:it.name, set:it.setName||'', localId:it.localId||'', image:it.image, rarity:it.rarity, rev, qty:it.qty, price, value:(price||0)*it.qty, cost:it.paid!=null?it.paid*it.qty:null, cm:it.cm, href:cmUrl(it.en||it.name, it.code||'', it.lang), added:it.added||0}); });
+      rows.push({src:'own', pf:f, it, key:it.lang+'|'+it.cardId+'|'+(rev?'r':'n'), lang:it.lang, id:it.cardId, name:it.name, set:it.setName||'', localId:it.localId||'', image:it.image, rarity:it.rarity, rev, qty:it.qty, price, value:(price||0)*it.qty, cost:it.paid!=null?it.paid*it.qty:null, cm:it.cm, href:cmHref(it.cm, it.en||it.name, it.code||'', it.lang), added:it.added||0}); });
     pfCols(f).forEach(col=>{ if(seenCol.has(col.id)) return; seenCol.add(col.id);
       col.sources.forEach(s=>{ const d=msData[srcKey(s.lang,s.setId)]; if(!d) return;
         d.cards.forEach(c=>{ const k=ownKey(c), own=col.owned[k]; if(!own) return; const meta=col.meta?.[k]; let paid=meta?.paid>0?meta.paid:null;
