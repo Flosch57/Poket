@@ -9,10 +9,12 @@
 <meta name="apple-mobile-web-app-title" content="Binder">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c0f">
+<script>/* Darstellung früh setzen, damit nichts aufblitzt */
+(function(){ try{ var t=localStorage.getItem('bp_theme'); if(t==='light'||t==='dark'){ document.documentElement.dataset.theme=t; var c=t==='light'?'#f5f5f7':'#09090b'; document.querySelectorAll('meta[name=theme-color]').forEach(function(m){ m.content=c; }); } }catch(e){} })();</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Binderplaner</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23232836'/%3E%3Crect x='30' y='8' width='4' height='48' rx='2' fill='%23151821'/%3E%3Cg fill='%23f0a82a'%3E%3Crect x='9' y='10' width='8' height='11' rx='1.5'/%3E%3Crect x='19' y='10' width='8' height='11' rx='1.5' opacity='.55'/%3E%3Crect x='9' y='26.5' width='8' height='11' rx='1.5' opacity='.55'/%3E%3Crect x='19' y='26.5' width='8' height='11' rx='1.5'/%3E%3Crect x='9' y='43' width='8' height='11' rx='1.5'/%3E%3Crect x='19' y='43' width='8' height='11' rx='1.5' opacity='.55'/%3E%3Crect x='37' y='10' width='18' height='44' rx='2' fill='%23c4547a'/%3E%3Ccircle cx='46' cy='32' r='6' fill='%23ffe2a8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <style>
 /* Layout: app bar on top · tool sidebar left · binder spread fills the stage; all binder geometry in real mm × scale u */
 :root{
@@ -42,7 +44,7 @@ button{cursor:pointer}
 
 #app{display:flex;flex-direction:column;height:100%}
 #app>header{flex:none;position:relative;z-index:6}
-#binderView,#mastersView{flex:1 1 0;min-height:0}
+#binderView,#mastersView,#portfolioView{flex:1 1 0;min-height:0}
 header.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font:800 20px/1 var(--f-display);letter-spacing:-.01em}
 .mark{width:26px;height:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:var(--binder);border-radius:5px}
@@ -188,7 +190,7 @@ body.offline #offlineDot{display:inline-flex}
   header .hctl{display:none!important}
   header.open .hctl:not([hidden]){display:flex!important}
   body.mode-masters header.open .bonly{display:none!important}
-  #mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  #mnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   #mnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:3px 0}
   #mnav svg{width:23px;height:23px}
   #mnav button[aria-current=true]{color:var(--accent)}
@@ -307,7 +309,7 @@ body.offline #offlineDot{display:inline-flex}
 .heart[aria-pressed=true] svg{fill:currentColor}
 /* rare cards shimmer once complete */
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-.mc.rare.done{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--a),#f0a82a,#c4547a,#6f9cff,#3cc283,#f0a82a) border-box;animation:spin 5s linear infinite}
+.mc.rare.done{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--a),var(--accent),#ffffff,#6f9cff,var(--logo-navy),var(--accent)) border-box;animation:spin 5s linear infinite}
 @keyframes spin{to{--a:360deg}}
 @keyframes stamp{0%{transform:scale(2.4) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
 @keyframes glow{0%{filter:brightness(1.8) saturate(1.4)}100%{filter:none}}
@@ -315,8 +317,8 @@ body.offline #offlineDot{display:inline-flex}
 .ms-empty h2{font:800 26px var(--f-display);color:var(--ink);margin:0;text-wrap:balance}
 .fan{display:flex;justify-content:center;height:120px;margin-bottom:6px}
 .fan i{width:72px;height:100px;border-radius:7px;margin:0 -14px;box-shadow:0 8px 20px rgba(0,0,0,.3);border:3px solid rgba(255,255,255,.25)}
-.fan i:nth-child(1){background:linear-gradient(160deg,#c4547a,#6b3a6e);transform:rotate(-14deg) translateY(10px)}
-.fan i:nth-child(2){background:linear-gradient(160deg,#f0a82a,#c47a08);transform:translateY(-4px);z-index:1}
+.fan i:nth-child(1){background:linear-gradient(160deg,#3a4460,#1d2333);transform:rotate(-14deg) translateY(10px)}
+.fan i:nth-child(2){background:linear-gradient(160deg,#ff5459,#b8262b);transform:translateY(-4px);z-index:1}
 .fan i:nth-child(3){background:linear-gradient(160deg,#6f9cff,#2f3f9a);transform:rotate(14deg) translateY(10px)}
 
 /* editor */
@@ -364,7 +366,7 @@ body.offline #offlineDot{display:inline-flex}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 #bigWin{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:20px;background:rgba(8,10,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #bigWin .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 24px;text-align:center;max-width:380px;display:flex;flex-direction:column;gap:10px;align-items:center;animation:inEnter .6s cubic-bezier(.2,1.2,.3,1)}
-#bigWin .medal{font:800 54px/1 var(--f-display);background:linear-gradient(135deg,#f0a82a,#c4547a,#6f9cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bigWin .medal{font:800 54px/1 var(--f-display);background:linear-gradient(135deg,#ff5459,#e0383d 45%,#6f9cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #bigWin h2{margin:0;font:800 24px var(--f-display);text-wrap:balance}
 #bigWin p{margin:0;color:var(--muted)}
 #soundBtn svg{width:18px;height:18px}
@@ -391,7 +393,7 @@ body.offline #offlineDot{display:inline-flex}
 
 @media (max-width:900px){
   #app{height:auto;min-height:100%}
-  #binderView,#mastersView{flex:none}
+  #binderView,#mastersView,#portfolioView{flex:none}
   main{grid-template-columns:1fr;grid-template-rows:auto auto}
   aside{order:2;border-right:0;border-top:1px solid var(--line)}
   .pane{max-height:none;overflow:visible}
@@ -565,7 +567,7 @@ th,td{border-bottom:.5px solid var(--line);padding:7px 6px}
   header.open .hctl:not([hidden]){border-radius:11px}
   #mnav{background:var(--glass);backdrop-filter:saturate(1.8) blur(22px);-webkit-backdrop-filter:saturate(1.8) blur(22px);border-top:.5px solid var(--line);padding-top:7px}
   #mnav button{gap:3px;font-size:10px;color:var(--muted);transition:color .2s}
-  #mnav svg{box-sizing:content-box;padding:3px 16px;border-radius:99px;transition:background .25s,color .25s}
+  #mnav svg{box-sizing:content-box;padding:3px 12px;border-radius:99px;transition:background .25s,color .25s}
   #mnav button[aria-current=true]{color:var(--ink)}
   #mnav button[aria-current=true] svg{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
   #mnav button:active svg{transform:scale(.9)}
@@ -940,6 +942,170 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 .scan-fab svg{width:26px;height:26px}
 @media (min-width:701px){ .scan-fab{display:none!important} }
 
+#rail img.mark{display:block;padding:0;object-fit:cover;background:none}
+/* ===== Darstellung: Hell / Dunkel / Auto ===== */
+:root[data-theme="light"]{color-scheme:light}
+html.theme-anim,html.theme-anim *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,fill .35s ease,stroke .35s ease!important}
+#themeBtn{width:36px;height:36px;padding:0;border-radius:50%;justify-content:center;background:var(--fill);border:0;color:var(--ink)}
+#themeBtn svg{width:18px;height:18px}
+#themeBtn[data-eff=dark] .t-moon,#themeBtn[data-eff=light] .t-sun{display:none}
+#themeBtn:active svg{transform:rotate(-30deg) scale(.9);transition:transform .2s}
+.tseg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.tseg button{border:0;background:none;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.tseg button[aria-checked=true]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{display:none!important}
+
+/* ===== Portfolio ===== */
+#portfolioView{min-height:0;overflow:auto}
+@media (min-width:701px){ #portfolioView{grid-column:2;grid-row:2} }
+@media (max-width:900px){ #portfolioView{overflow:visible} }
+.pf-main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+.pf-bar{display:flex;gap:8px;align-items:center}
+.pf-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
+.pf-tabs::-webkit-scrollbar{display:none}
+.pf-tabs button{flex:none;border:0;background:var(--fill);color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:600;font-size:13.5px;display:inline-flex;gap:7px;align-items:baseline}
+.pf-tabs button small{color:var(--muted);font-weight:500;font-size:12px;font-variant-numeric:tabular-nums}
+.pf-tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.pf-tabs button[aria-current=true] small{color:inherit;opacity:.65}
+.pf-tabs .pf-new{background:none;color:var(--muted);box-shadow:inset 0 0 0 1px var(--fill-2)}
+.pf-icon{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;padding:0;flex:none;color:var(--ink)}
+.pf-icon svg{width:18px;height:18px}
+.pf-icon.spin svg{animation:pfspin 1s linear infinite}
+@keyframes pfspin{to{transform:rotate(360deg)}}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.pf-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:1080px){ .pf-grid{grid-template-columns:1fr} }
+.pf-card{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;min-width:0}
+.pf-card h3{margin:0;font:700 16px var(--f-display)}
+.pf-shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pf-lbl{font-size:13px;color:var(--muted);font-weight:600}
+.pf-hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pf-val{font:700 clamp(32px,5vw,46px)/1.05 var(--f-display);letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:2px}
+.pf-chg{font-weight:650;font-size:14px;font-variant-numeric:tabular-nums;margin-top:4px}
+.pf-chg span{color:var(--muted);font-weight:500}
+.pf-chg.up{color:var(--ok)} .pf-chg.down{color:var(--warn)} .pf-chg.flat{color:var(--muted)}
+.pf-range,.pf-mini{display:inline-flex;gap:2px;background:var(--fill);border-radius:9px;padding:2px}
+.pf-range button,.pf-mini button{border:0;background:none;border-radius:7px;padding:5px 9px;font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.pf-range button[aria-pressed=true],.pf-mini button[aria-pressed=true]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pf-chartwrap{margin-top:14px;position:relative}
+.pf-chart{position:relative;height:210px;touch-action:pan-y;cursor:crosshair}
+.pf-chart svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.pf-chart .ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pf-chart .cb{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;opacity:.7}
+.pf-chart .gl{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.pf-chart.est .ln{stroke-dasharray:6 5}
+.pf-ylab{position:absolute;right:0;font:500 11px var(--f-mono);color:var(--muted);background:var(--panel);padding:0 0 0 4px;transform:translateY(-50%);pointer-events:none}
+.pf-cross{position:absolute;top:0;bottom:0;width:1px;background:var(--muted);opacity:.45;pointer-events:none}
+.pf-dot{position:absolute;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--panel);pointer-events:none}
+.pf-tip{position:absolute;top:-4px;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.pf-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;gap:10px}
+.pf-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center}
+.pf-legend i{display:inline-block;width:16px;height:0;border-top:2.2px solid var(--ok);vertical-align:middle;margin-right:5px}
+.pf-legend i.cb{border-top:1.5px dashed var(--muted)}
+.pf-empty-chart{height:140px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;border:1.5px dashed var(--fill-2);border-radius:12px;padding:12px}
+.pf-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:16px;border-top:.5px solid var(--line);padding-top:12px}
+.pf-kpis>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pf-kpis small{font-size:12px;color:var(--muted);font-weight:500}
+.pf-kpis b{font:700 18px var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-kpis span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pf-kpis b.up,.pf-kpis span.up{color:var(--ok)} .pf-kpis b.down,.pf-kpis span.down{color:var(--warn)}
+@media (max-width:560px){ .pf-kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px} }
+.pf-note{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.45}
+.pf-note b{color:var(--ink);font-weight:600}
+.pf-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pf-tools input{width:150px;padding:7px 12px!important}
+.pf-tools select{padding-top:7px;padding-bottom:7px}
+.pf-thead,.pf-row{display:grid;grid-template-columns:42px minmax(0,2.4fr) 46px minmax(78px,1fr) minmax(84px,1fr) minmax(92px,1.05fr);gap:12px;align-items:center}
+.pf-thead{font-size:11.5px;color:var(--muted);font-weight:600;padding:0 8px 6px;border-bottom:.5px solid var(--line)}
+.pf-thead span:nth-child(n+3),.pf-row>span:nth-child(n+3){text-align:right}
+.pf-row{width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:12px;color:var(--ink);transition:background .15s}
+.pf-row:hover{background:var(--fill)}
+.pf-row+.pf-row{box-shadow:0 -.5px 0 var(--line)}
+.pf-row:hover+.pf-row,.pf-row:hover{box-shadow:none}
+.pf-th{position:relative;width:42px;aspect-ratio:63/88;border-radius:4px;overflow:hidden;background:var(--fill);display:block}
+.pf-th img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-th .lg{position:absolute;left:1px;bottom:1px;min-width:0;height:13px;padding:0 3px;font-size:8px;border-radius:3px}
+.pf-nm{min-width:0}
+.pf-nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-nm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-tag{font-style:normal;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--ink);margin-left:2px}
+.pf-row .mono{font-variant-numeric:tabular-nums;font-size:13px}
+.pf-p small,.pf-gl small{display:block;font-size:11.5px;font-family:var(--f-mono)}
+.pf-gl small.flat{font-family:var(--f-body)}
+.pf-row b.mono{font-weight:650}
+.up{color:var(--ok)} .down{color:var(--warn)} .flat{color:var(--muted)}
+.pf-mq{display:none}
+@media (max-width:700px){
+  .pf-thead{display:none}
+  .pf-row{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}
+  .pf-row>.pf-q,.pf-row>.pf-p,.pf-row>.pf-gl{display:none}
+  .pf-mq{display:inline}
+  .pf-row>.pf-v{display:none}
+}
+@media (min-width:701px){ .pf-row>.pf-mob{display:none} }
+.pf-mob{text-align:right;font-variant-numeric:tabular-nums}
+.pf-mob b{display:block;font-size:14px;font-weight:650}
+.pf-mob small{font-size:12px;font-family:var(--f-mono)}
+.pf-list-empty{padding:26px 10px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.pf-list-empty b{color:var(--ink);font:700 18px var(--f-display)}
+.pf-ul{display:flex;flex-direction:column}
+.pf-li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border:0;background:none;text-align:left;border-radius:10px;width:100%;color:var(--ink)}
+.pf-li:hover{background:var(--fill)}
+.pf-li .pf-th{width:30px;border-radius:3px}
+.pf-li .r{text-align:right;font-variant-numeric:tabular-nums}
+.pf-li .r b{display:block;font-size:13.5px;font-weight:650}
+.pf-li .r small{font-size:12px}
+.pf-pill{display:inline-block;font:600 12px var(--f-mono);padding:2px 7px;border-radius:7px;font-style:normal}
+.pf-pill.up{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.pf-pill.down{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.pf-rank{font:600 11px var(--f-mono);color:var(--muted);width:14px;text-align:right}
+.pf-seg2{display:flex;gap:4px;margin-bottom:6px}
+.pf-seg2 button{flex:1;border:0;background:var(--fill);border-radius:9px;padding:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.pf-seg2 button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.pf-al{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:12.5px;margin-top:9px;align-items:baseline}
+.pf-al span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-al em{font-style:normal;font:600 12px var(--f-mono);color:var(--muted);text-align:right}
+.pf-al .bar{grid-column:1/-1;height:6px;border-radius:4px;background:var(--fill);overflow:hidden}
+.pf-al .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.pf-status{font-size:12px;color:var(--muted);min-height:1.2em}
+/* Sheets */
+.pf-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:2px}
+.pf-res button{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
+.pf-res .ph{aspect-ratio:63/88;border-radius:6px;overflow:hidden;background:var(--fill)}
+.pf-res img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-res span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-res span b{color:var(--ink);font-weight:600}
+.pf-res button:hover .ph{box-shadow:0 0 0 2px var(--ink)}
+.pf-det{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.pf-det img{width:96px;aspect-ratio:63/88;object-fit:cover;border-radius:6px;background:var(--fill);display:block}
+.pf-det h3{margin:0 0 2px}
+.pf-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-top:8px}
+.pf-prices div{background:var(--panel-2);border-radius:9px;padding:6px 8px;display:flex;flex-direction:column}
+.pf-prices small{font-size:11px;color:var(--muted)}
+.pf-prices b{font:600 13px var(--f-mono)}
+.pf-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-form label,.pf-form .pfl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;min-width:0}
+.pf-form input,.pf-form select{width:100%}
+.pf-form input[type=date],.pf-form input[type=number]{background:var(--fill);border:0;border-radius:11px;padding:9px 12px;color:var(--ink);min-height:40px}
+.pf-form .full{grid-column:1/-1}
+.pf-form .stepper{align-self:flex-start;background:var(--fill)}
+.pf-form .stepper button{background:none;width:38px;height:38px}
+.pf-acts{display:flex;gap:8px;flex-wrap:wrap}
+.pf-acts .btn{flex:1;justify-content:center}
+.pf-acts .btn.danger{color:var(--warn)}
+.pf-acts .btn.danger.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
+.pf-chk{display:flex;flex-direction:column;background:var(--panel-2);border-radius:12px;padding:2px 4px;max-height:40vh;overflow:auto}
+.pf-chk label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;font-weight:500;min-height:44px}
+.pf-chk label+label{border-top:.5px solid var(--line)}
+
+/* ===== Akzentfarbe aus dem Logo (roter Punkt) ===== */
+:root{--accent:#d7353a;--accent-ink:#ffffff;--logo-navy:#1d2333}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#ff5459;--accent-ink:#1d0405}}
+:root[data-theme="dark"]{--accent:#ff5459;--accent-ink:#1d0405}
+/* Rot ist auch die Farbe für Verluste – Mengen und Etiketten im Portfolio daher neutral */
+.pf-al .bar i{background:color-mix(in srgb,var(--ink) 72%,transparent)}
+.pf-tag{background:var(--fill-2)}
+
 @media print{
   @page{size:A4;margin:0}
   html,body{height:auto;background:#fff}
@@ -954,14 +1120,16 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
 <body>
 <div id="app">
   <nav id="rail" aria-label="Bereiche">
-    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <img class="mark" src="icon-192.png" alt="" aria-hidden="true">
     <button data-view="binder" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16M7 8.5h1.5M7 12h1.5M7 15.5h1.5M15.5 8.5H17M15.5 12H17M15.5 15.5H17"/></svg>Binder</button>
     <button data-view="masters" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="m8 12 3 3 5-6"/></svg>Mastersets</button>
+    <button data-view="portfolio" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5h17"/><path d="m4 15 5-5 4 3.5 7-7.5"/><path d="M15.5 6H20v4.5"/></svg>Portfolio</button>
   </nav>
   <header class="bar">
     <h1 id="pageTitle">Binder</h1>
     <div class="grow"></div>
     <span id="offlineDot" title="Keine Internetverbindung">● Offline</span>
+    <button class="btn" id="themeBtn" aria-label="Hell oder dunkel"><svg class="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="t-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="btn" id="menuBtn" aria-expanded="false" aria-haspopup="true" aria-label="Menü">⋯</button>
     <div class="hmenu" id="hmenu" role="menu">
       <label class="mrow bonly"><span>Name</span><input id="binderName" type="text" aria-label="Name des Binders"></label>
@@ -980,6 +1148,7 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
       </div>
       <label class="mrow bonly hctl">Fehlende ausgrauen <input type="checkbox" id="dimMissing"></label>
       <div class="msep bonly"></div>
+      <div class="mrow" id="themeRow"><span>Darstellung</span><div class="tseg" role="radiogroup" aria-label="Darstellung"><button role="radio" data-theme-set="auto">Auto</button><button role="radio" data-theme-set="light">Hell</button><button role="radio" data-theme-set="dark">Dunkel</button></div></div>
       <button class="mrow hctl" id="soundBtn" aria-label="Töne an oder aus"></button>
       <button class="mrow hctl" id="installBtn" hidden>App installieren <span class="chev">›</span></button>
       <div class="mbtns">
@@ -1014,6 +1183,7 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
     <div class="ms-switch" id="msSwitch"></div>
     <div class="ms-main" id="msMain"></div>
   </section>
+  <section id="portfolioView" hidden><div class="pf-main" id="pfMain"></div></section>
   <main id="binderView">
     <aside>
       <div class="tabs" role="tablist">
@@ -1090,6 +1260,7 @@ header.bar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
   <button data-m="arts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>Artworks</button>
   <button data-m="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>Liste</button>
   <button data-m="masters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg>Mastersets</button>
+  <button data-m="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 19.5h17"/><path d="m4 15 5-5 4 3.5 7-7.5"/><path d="M15.5 6H20v4.5"/></svg>Portfolio</button>
 </nav>
 
 <div id="installBar" hidden role="dialog" aria-label="App installieren">
@@ -1492,7 +1663,7 @@ const FX={parts:[],run:false};
 function sizeFx(){ const cv=$('#fx'); if(!cv) return; const d=devicePixelRatio||1; cv.width=innerWidth*d; cv.height=innerHeight*d; }
 function burst(x,y,n=24,power=1){
   if(reduceMotion) return; const cv=$('#fx'); if(!cv) return;
-  const cols=['#f0a82a','#c4547a','#6f9cff','#3cc283','#ffe2a8','#ffffff'];
+  const cols=['#e0383d','#ff7a7e','#ffffff','#6f9cff','#c9d3e6','#ff5459'];
   for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(2+Math.random()*5)*power;
     FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3*power,r:3+Math.random()*4,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:55+Math.random()*45,sq:Math.random()<.55}); }
   if(!FX.run){ FX.run=true; requestAnimationFrame(fxLoop); }
@@ -1990,7 +2161,7 @@ async function shareProgress(col,st){
   g.fillStyle='#fff'; g.font=`800 82px ${F}`; let line='', y=220; for(const w of col.name.split(' ')){ const t=line?line+' '+w:w; if(g.measureText(t).width>W-160 && line){ g.fillText(line,80,y); y+=92; line=w; } else line=t; } g.fillText(line,80,y);
   const cx=W/2, cy=Math.max(700,y+380), R=240; g.lineWidth=44; g.lineCap='round';
   g.strokeStyle='rgba(255,255,255,.12)'; g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.stroke();
-  g.strokeStyle=p>=1?'#32c85e':'#f5a10b'; g.beginPath(); g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(p,.003)); g.stroke();
+  g.strokeStyle=p>=1?'#32c85e':'#e0383d'; g.beginPath(); g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(p,.003)); g.stroke();
   g.textAlign='center'; g.fillStyle='#fff'; g.font=`800 140px ${F}`; g.fillText(`${Math.floor(p*100)} %`,cx,cy+45);
   g.font=`600 42px ${F}`; g.fillStyle='rgba(255,255,255,.75)'; g.fillText(`${st.have} von ${st.total}`,cx,cy+110);
   const by=Math.min(H-150,cy+R+130); g.textAlign='left'; g.font=`600 36px ${F}`; g.fillStyle='rgba(255,255,255,.62)'; g.fillText('Wert gesammelt',80,by); g.fillStyle='#fff'; g.font=`800 60px ${F}`; g.fillText(eur(st.vHave),80,by+70);
@@ -2314,7 +2485,7 @@ function paintPlain(enter){
   $('#inInfo').innerHTML=`<h3>${c.custom?'':lgBadge(lang)} ${esc(c.name)}</h3>
     <div class="meta">${[c.setName, c.localId&&('Nr. '+c.localId), c.where].filter(Boolean).map(esc).join(' · ')}</div>
     <div id="plDet" class="hint" style="margin:0">${c.custom?'Eigenes Kartenbild':'Lade Details und Preise …'}</div>
-    ${c.custom?'':`<div class="row"><a id="plCm" href="${esc(cmUrl(c.name,'',lang))}" target="_blank" rel="noopener">Auf Cardmarket ansehen ↗</a></div>`}
+    ${c.custom?'':`<div class="row"><a id="plCm" href="${esc(cmUrl(c.name,'',lang))}" target="_blank" rel="noopener">Auf Cardmarket ansehen ↗</a><button class="btn small" data-in="pfadd">+ Portfolio</button></div>`}
     <div class="row"><span class="hint">${inspectIdx+1} / ${plainList.length}</span><button class="btn small" data-in="close">Schließen</button></div>`;
   document.querySelector('[data-in=prev]').disabled=inspectIdx<=0; document.querySelector('[data-in=next]').disabled=inspectIdx>=plainList.length-1;
   if(c.custom||!c.id) return;
@@ -2388,12 +2559,13 @@ async function saveEdit(){
 function setView(v){
   M.view=v; saveM();
   document.body.classList.toggle('mode-masters',v==='masters');
-  if(v==='masters') document.body.dataset.m='masters'; else if(document.body.dataset.m==='masters'||!document.body.dataset.m) document.body.dataset.m='binder';
+  document.body.classList.toggle('mode-pf',v==='portfolio');
+  if(v==='masters'||v==='portfolio') document.body.dataset.m=v; else if(['masters','portfolio'].includes(document.body.dataset.m)||!document.body.dataset.m) document.body.dataset.m='binder';
   updMnav();
-  $('#binderView').hidden=v!=='binder'; $('#mastersView').hidden=v!=='masters'; if(v!=='masters') $('#scanFab').hidden=true;
+  $('#binderView').hidden=v!=='binder'; $('#mastersView').hidden=v!=='masters'; $('#portfolioView').hidden=v!=='portfolio'; if(v!=='masters') $('#scanFab').hidden=true;
   document.querySelectorAll('#rail [data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===v));
-  if(v==='masters') renderMasters(); else renderSpread();
-  animIn(v==='masters'?$('#mastersView'):$('#binderView'));
+  if(v==='masters') renderMasters(); else if(v==='portfolio') showPortfolio(); else renderSpread();
+  animIn(v==='masters'?$('#mastersView'):v==='portfolio'?$('#portfolioView'):$('#binderView'));
 }
 function bindMasters(){
   document.querySelectorAll('#rail [data-view]').forEach(b=>b.onclick=()=>{ if(M.view!==b.dataset.view){ sfx('flip'); setView(b.dataset.view); } });
@@ -2455,6 +2627,7 @@ function bindMasters(){
   const ins=$('#inspect');
   ins.onclick=e=>{ const b=e.target.closest('[data-in]'); if(!b) return; const a=b.dataset.in;
     if(a==='close'){ closeInspect(); return; } if(a==='prev'){ stepInspect(-1); return; } if(a==='next'){ stepInspect(1); return; }
+    if(a==='pfadd'){ const c=plainList?.[inspectIdx]; if(c&&!c.custom) openPfAdd({id:c.id,lang:c.lang||S.lang,name:c.name,localId:c.localId,img:c.img,setName:c.setName}); return; }
     const col=M.collections[M.active], datas=col&&colDatas(col), c=msIndex.get(inspectList[inspectIdx]); if(!datas||!c) return;
     if(a==='tog'){ const on=toggleEntry(col,datas,c,'tog',b.dataset.k,$('#inCard')); refreshTile(c,col,on); paintInspect(false); }
     if(a==='inc'||a==='dec'){ const on=setQty(col,datas,c,b.dataset.k,a==='inc'?1:-1); refreshTile(c,col,a==='inc'&&on); paintInspect(false); }
@@ -2481,17 +2654,17 @@ function bindMasters(){
 }
 
 /* ---------- tabs ---------- */
-function switchTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t)); ['cards','arts','list'].forEach(x=>$('#pane-'+x).hidden=x!==t); if(isPhone()&&document.body.dataset.m!==t&&M.view!=='masters'){ document.body.dataset.m=t; updMnav(); } }
+function switchTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t)); ['cards','arts','list'].forEach(x=>$('#pane-'+x).hidden=x!==t); if(isPhone()&&document.body.dataset.m!==t&&M.view==='binder'){ document.body.dataset.m=t; updMnav(); } }
 function updMnav(){ document.querySelectorAll('#mnav [data-m]').forEach(b=>b.setAttribute('aria-current',b.dataset.m===document.body.dataset.m)); updTitle(); }
 function updTitle(){ const t=$('#pageTitle'); if(!t) return; const m=document.body.dataset.m;
-  t.textContent = isPhone() ? ({binder:'Binder',cards:'Suche',arts:'Artworks',list:'Liste',masters:'Mastersets'}[m]||'Binder') : (M.view==='masters'?'Mastersets':'Binder'); }
+  t.textContent = isPhone() ? ({binder:'Binder',cards:'Suche',arts:'Artworks',list:'Liste',masters:'Mastersets',portfolio:'Portfolio'}[m]||'Binder') : ({masters:'Mastersets',portfolio:'Portfolio'}[M.view]||'Binder'); }
 function animIn(el){ if(!el||reduceMotion) return; el.classList.remove('vt'); void el.offsetWidth; el.classList.add('vt'); }
 function showM(m){
   $('#app>header').classList.remove('open');
-  if(m==='masters'){ document.body.dataset.m='masters'; setView('masters'); }
+  if(m==='masters'||m==='portfolio'){ document.body.dataset.m=m; setView(m); }
   else { document.body.dataset.m=m; if(M.view!=='binder') setView('binder'); if(m==='binder') renderSpread(); else switchTab(m); }
   updMnav(); window.scrollTo(0,0);
-  if(isPhone()) animIn(m==='binder'?$('.stagewrap'):m==='masters'?$('#mastersView'):$('#pane-'+m));
+  if(isPhone()) animIn(m==='binder'?$('.stagewrap'):m==='masters'?$('#mastersView'):m==='portfolio'?$('#portfolioView'):$('#pane-'+m));
 }
 
 /* ---------- events ---------- */
@@ -2620,12 +2793,12 @@ function bind(){
   // export/import
   $('#exportBtn').onclick=async()=>{
     const others=(await Promise.all(BI.list.filter(b=>b.id!==S.id).map(b=>store.get('binder_'+b.id)))).filter(Boolean);
-    const json=JSON.stringify({...S, masters:M, binders:others}), name=(S.name||'binder').replace(/[^\w\-äöüÄÖÜß ]+/g,'')+'.binder.json';
+    const json=JSON.stringify({...S, masters:M, portfolio:P, binders:others}), name=(S.name||'binder').replace(/[^\w\-äöüÄÖÜß ]+/g,'')+'.binder.json';
     // iPhone: Teilen-Menü (AirDrop, Dateien sichern …)
     try{ const f=new File([json],name,{type:'application/json'}); if(isPhone()&&navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); return; } }catch(e){ if(e.name==='AbortError') return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([json],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
   $('#importBtn').onclick=()=>$('#importFile').click();
-  $('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.pages)) throw 0; S=Object.assign({gap:3,spine:30,lang:'de',arts:[],spread:0},d); if(d.masters){ const v=M.view; adoptMasters(d.masters); M.view=v; saveM(); if(M.view==='masters') renderMasters(); } delete S.masters; if(!S.id) S.id=uid(); if(Array.isArray(d.binders)){ for(const b of d.binders){ if(!b||!Array.isArray(b.pages)) continue; b.id=b.id||uid(); await store.set('binder_'+b.id,b); if(!BI.list.some(x=>x.id===b.id)) BI.list.push({id:b.id,name:b.name,count:binderCount(b)}); } } delete S.binders; if(!BI.list.some(x=>x.id===S.id)) BI.list.unshift({id:S.id,name:S.name,count:binderCount(S)}); saveBI(); blobCache.clear(); sel=null; activeArt=null; normalize(); commit(); toast('Binder importiert'); }catch(_){ toast('Datei ist kein Binderplaner-Export'); } e.target.value=''; };
+  $('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.pages)) throw 0; S=Object.assign({gap:3,spine:30,lang:'de',arts:[],spread:0},d); if(d.masters){ const v=M.view; adoptMasters(d.masters); M.view=v; saveM(); if(M.view==='masters') renderMasters(); } if(d.portfolio){ adoptPortfolio(d.portfolio); pfReady=false; saveP(); if(M.view==='portfolio') showPortfolio(); } delete S.masters; delete S.portfolio; if(!S.id) S.id=uid(); if(Array.isArray(d.binders)){ for(const b of d.binders){ if(!b||!Array.isArray(b.pages)) continue; b.id=b.id||uid(); await store.set('binder_'+b.id,b); if(!BI.list.some(x=>x.id===b.id)) BI.list.push({id:b.id,name:b.name,count:binderCount(b)}); } } delete S.binders; if(!BI.list.some(x=>x.id===S.id)) BI.list.unshift({id:S.id,name:S.name,count:binderCount(S)}); saveBI(); blobCache.clear(); sel=null; activeArt=null; normalize(); commit(); toast('Binder importiert'); }catch(_){ toast('Datei ist kein Binderplaner-Export'); } e.target.value=''; };
 
   // print
   $('#printBtn').onclick=()=>{ $('#skipCards').checked=S.skipCards; $('#cutLines').checked=S.cutLines; buildPrint(); $('#printModal').hidden=false; };
@@ -2635,6 +2808,435 @@ function bind(){
   $('#doPrint').onclick=()=>window.print();
 
   new ResizeObserver(()=>renderSpread()).observe($('#stage'));
+}
+
+
+/* ---------- Darstellung: Hell / Dunkel / Auto ---------- */
+const THEME_C={light:'#f5f5f7',dark:'#09090b'};
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+function themePref(){ try{ const t=localStorage.getItem('bp_theme'); return t==='light'||t==='dark'?t:'auto'; }catch(e){ return 'auto'; } }
+function effTheme(){ const t=themePref(); return t==='auto'?(darkMQ.matches?'dark':'light'):t; }
+function applyTheme(t,anim){
+  try{ if(t==='auto') localStorage.removeItem('bp_theme'); else localStorage.setItem('bp_theme',t); }catch(e){}
+  const root=document.documentElement;
+  if(anim && !reduceMotion){ root.classList.add('theme-anim'); clearTimeout(applyTheme._t); applyTheme._t=setTimeout(()=>root.classList.remove('theme-anim'),450); }
+  if(t==='auto') delete root.dataset.theme; else root.dataset.theme=t;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{ const med=m.getAttribute('media')||''; m.content = t==='auto' ? (med.includes('dark')?THEME_C.dark:THEME_C.light) : THEME_C[t]; });
+  updateThemeUI();
+}
+function updateThemeUI(){
+  const t=themePref(), e=effTheme(), b=$('#themeBtn');
+  if(b){ b.dataset.eff=e; b.title=e==='dark'?'Heller Modus':'Dunkler Modus'; b.setAttribute('aria-label',b.title); }
+  document.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-checked',x.dataset.themeSet===t));
+}
+function bindTheme(){
+  $('#themeBtn').onclick=()=>{ applyTheme(effTheme()==='dark'?'light':'dark',true); buzz(6); };
+  $('#themeRow').onclick=e=>{ const b=e.target.closest('[data-theme-set]'); if(b) applyTheme(b.dataset.themeSet,true); };
+  darkMQ.addEventListener?.('change',()=>{ if(themePref()==='auto') applyTheme('auto',true); });
+  updateThemeUI();
+}
+
+/* ---------- Portfolio (wie ein Aktiendepot) ----------
+   Eigene Positionen + automatisch alle abgehakten Karten aus verknüpften Mastersets.
+   Preise: Cardmarket-Preisübersicht (EUR) über TCGdex. Die App merkt sich jeden Tag
+   Depotwert, Einsatz und den Preis jeder Karte – daraus entstehen Kurve und Top-Mover. */
+let P = null;
+const PF_REF={trend:'Preistrend',avg30:'Ø 30 Tage',avg7:'Ø 7 Tage',avg:'Durchschnitt',low:'Günstigster Preis (ab)'};
+const PF_RANGES={'1W':7,'1M':30,'3M':91,'1J':365,'Max':1e6};
+const PF_RLABEL={'1W':'1 Woche','1M':'1 Monat','3M':'3 Monate','1J':'1 Jahr','Max':'gesamt'};
+const PF_PER={'1T':1,'7T':7,'30T':30};
+const PF_PLABEL={'1T':'24 Std.','7T':'7 Tage','30T':'30 Tage'};
+const PF_SORT={value:'Wert',gain:'Gewinn/Verlust',gainPct:'Gewinn/Verlust %',chg:'Veränderung 7 T',price:'Kartenpreis',name:'Name',added:'Zuletzt hinzugefügt'};
+let pfReady=false, pfSyncing=false, pfRefreshing=false, pfCur=[], pfQ='', pfChart=null;
+const dKey=t=>{ const x=new Date(t); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+const dTime=d=>new Date(d+'T12:00:00').getTime();
+const signEur=v=>(v>0?'+':v<0?'−':'±')+eur(Math.abs(v)).replace(/^-/,'');
+const signPct=v=>v==null||!isFinite(v)?'':(v>0?'+':v<0?'−':'±')+Math.abs(v*100).toLocaleString('de-DE',{maximumFractionDigits:Math.abs(v)<.1?1:0})+' %';
+const dirCls=v=>v>0.00001?'up':v<-0.00001?'down':'flat';
+const arrow=v=>v>0.00001?'▲':v<-0.00001?'▼':'';
+
+function newPf(name,masters){ const id=uid(); P.portfolios[id]={id,name,created:Date.now(),items:[],masters:masters||[],hist:[],sales:[],realized:0}; P.order.push(id); return P.portfolios[id]; }
+function adoptPortfolio(p){
+  P=Object.assign({portfolios:{},order:[],active:null,ref:'trend',ph:{},histAll:[],range:'1M',moverP:'7T',moverDir:'up',sort:'value'},p||{});
+  P.ph=P.ph||{}; P.histAll=P.histAll||[];
+  Object.values(P.portfolios).forEach(f=>{ f.items=f.items||[]; f.hist=f.hist||[]; f.sales=f.sales||[]; f.realized=+f.realized||0; if(f.masters==null) f.masters=[]; });
+  P.order=P.order.filter(id=>P.portfolios[id]);
+  if(!P.order.length) newPf('Meine Sammlung','all');
+  if(P.active!=='all' && !P.portfolios[P.active]) P.active=P.order[0];
+  if(P.active==='all' && P.order.length<2) P.active=P.order[0];
+  if(!PF_REF[P.ref]) P.ref='trend';
+}
+let pfSaveT; function saveP(){ clearTimeout(pfSaveT); pfSaveT=setTimeout(()=>store.set('portfolio',P),300); }
+function pfCols(f){ const ids=f.masters==='all'?M.order:(f.masters||[]); return ids.map(id=>M.collections[id]).filter(Boolean); }
+function pfActive(){ return P.active==='all'?'all':P.portfolios[P.active]; }
+function pfList(pf){ return pf==='all'?P.order.map(id=>P.portfolios[id]):[pf]; }
+
+/* Preise */
+function cmPick(cm,ref,rev){ if(!cm) return null; const ks=rev?[ref+'-holo',ref+'Holo','reverseHolo'+ref[0].toUpperCase()+ref.slice(1)]:[ref]; for(const k of ks){ const v=cm[k]; if(typeof v==='number'&&v>0) return v; } return null; }
+function pfPrice(cm,rev){ for(const r of [P.ref,'trend','avg7','avg30','avg','low']){ const v=cmPick(cm,r,rev); if(v) return v; } return null; }
+
+/* Alle Positionen eines Portfolios (oder aller) */
+function pfRows(pf){
+  const rows=[], seenCol=new Set();
+  pfList(pf).forEach(f=>{
+    f.items.forEach(it=>{ const rev=it.variant==='reverse', price=pfPrice(it.cm,rev);
+      rows.push({src:'own', pf:f, it, key:it.lang+'|'+it.cardId+'|'+(rev?'r':'n'), lang:it.lang, id:it.cardId, name:it.name, set:it.setName||'', localId:it.localId||'', image:it.image, rarity:it.rarity, rev, qty:it.qty, price, value:(price||0)*it.qty, cost:it.paid!=null?it.paid*it.qty:null, cm:it.cm, href:cmUrl(it.en||it.name, it.code||'', it.lang), added:it.added||0}); });
+    pfCols(f).forEach(col=>{ if(seenCol.has(col.id)) return; seenCol.add(col.id);
+      col.sources.forEach(s=>{ const d=msData[srcKey(s.lang,s.setId)]; if(!d) return;
+        d.cards.forEach(c=>{ const k=ownKey(c), own=col.owned[k]; if(!own) return; const meta=col.meta?.[k]; let paid=meta?.paid>0?meta.paid:null;
+          const t=(col.log||[]).find(x=>x.k===k)?.t||0;
+          entriesOf(c,col).forEach(e=>{ const q=qtyOf(own,e); if(!q) return; const rev=e==='reverse', price=pfPrice(c.cm,rev);
+            rows.push({src:'ms', pf:f, col, c, e, key:c.lang+'|'+c.id+'|'+(rev?'r':'n'), lang:c.lang, id:c.id, name:c.name, set:d.set.name, localId:c.localId, image:c.image, rarity:c.rarity, rev, qty:q, price, value:(price||0)*q, cost:paid, cm:c.cm, href:cmLink(c), added:t});
+            paid=null; }); }); }); });
+  });
+  return rows;
+}
+function pfStats(rows,pf){
+  let value=0,cost=0,costVal=0,noPrice=0,cards=0;
+  rows.forEach(r=>{ value+=r.value; cards+=r.qty; if(r.price==null) noPrice++; if(r.cost!=null){ cost+=r.cost; costVal+=r.value; } });
+  const realized=pfList(pf).reduce((s,f)=>s+(f.realized||0),0);
+  return {value,cost,costVal,pl:costVal-cost,plPct:cost?(costVal-cost)/cost:null,noPrice,cards,pos:rows.length,realized,hasSales:pfList(pf).some(f=>f.sales.length)};
+}
+/* Kursveränderung einer Karte: eigene Tageswerte, sonst Schätzung aus den Cardmarket-Durchschnitten */
+function rowChange(r,per){
+  const n=PF_PER[per], cur=r.price; if(!cur) return null;
+  const h=P.ph[r.key];
+  if(h && h.length>1){ const cut=dKey(Date.now()-n*DAY); for(let i=h.length-1;i>=0;i--){ if(h[i].d<=cut){ if(h[i].v>0) return {pct:(cur-h[i].v)/h[i].v, abs:cur-h[i].v, est:false}; break; } } }
+  const g=k=>cmPick(r.cm,k,r.rev);
+  const [a,b] = n===1 ? [g('avg1'),g('avg7')] : n===7 ? [g('avg7'),g('avg30')] : [g('trend')||cur,g('avg30')];
+  if(!(a>0&&b>0)) return null; return {pct:(a-b)/b, abs:a-b, est:true};
+}
+/* Tageswerte merken */
+function pfSnapshot(){
+  if(!pfReady) return; const d=dKey(Date.now());
+  const all=pfRows('all'); let tot=0, totC=0;
+  P.order.forEach(id=>{ const f=P.portfolios[id], st=pfStats(pfRows(f),f); if(st.pos) pushDay(f.hist,{d,v:+st.value.toFixed(2),c:+st.cost.toFixed(2)}); });
+  const sa=pfStats(all,'all'); tot=sa.value; totC=sa.cost; if(sa.pos) pushDay(P.histAll,{d,v:+tot.toFixed(2),c:+totC.toFixed(2)});
+  all.forEach(r=>{ if(!r.price) return; const h=P.ph[r.key]=P.ph[r.key]||[]; pushDay(h,{d,v:r.price}); if(h.length>200) h.splice(0,h.length-200); });
+  saveP();
+}
+/* Schätzkurve, solange es noch keine eigenen Tageswerte gibt */
+function pfEstimate(rows){
+  const sum=k=>rows.reduce((s,r)=>s+r.qty*(cmPick(r.cm,k,r.rev)||r.price||0),0), cost=rows.reduce((s,r)=>s+(r.cost||0),0);
+  const now=Date.now();
+  return [[15,'avg30'],[4,'avg7'],[1,'avg1']].map(([o,k])=>({d:dKey(now-o*DAY),v:+sum(k).toFixed(2),c:cost})).concat([{d:dKey(now),v:+rows.reduce((s,r)=>s+r.value,0).toFixed(2),c:cost}]);
+}
+
+/* Daten der verknüpften Mastersets bereitstellen (erst Speicher, dann Netz) */
+async function pfSync(){
+  if(pfSyncing) return; pfSyncing=true;
+  try{
+    const cols=[...new Set(P.order.flatMap(id=>pfCols(P.portfolios[id])))]; let loadedNet=false;
+    for(const col of cols) for(const s of col.sources){ const k=srcKey(s.lang,s.setId); if(msData[k]) continue; const c=await store.get(k); if(c){ msData[k]=c; continue; }
+      if(!navigator.onLine) continue; pfStatus(`Lade Masterset „${col.name}“ …`);
+      try{ await loadSetData(s.lang,s.setId); loadedNet=true; }catch(e){} }
+    pfReady=true; pfStatus(''); pfSnapshot();
+    if(M.view==='portfolio') renderPortfolio();
+    pfRefresh(false);
+  } finally { pfSyncing=false; }
+}
+function pfStatus(t){ const el=$('#pfStatus'); if(el) el.textContent=t; }
+async function pfRefresh(force){
+  if(pfRefreshing) return; if(!navigator.onLine){ if(force) toast('Offline – Preise können gerade nicht aktualisiert werden'); return; }
+  const items=P.order.flatMap(id=>P.portfolios[id].items).filter(it=>force||!it.cmAt||Date.now()-it.cmAt>6*36e5);
+  const cols=force?[...new Set(P.order.flatMap(id=>pfCols(P.portfolios[id])))]:[];
+  const keys=[...new Map(items.map(it=>[it.lang+'|'+it.cardId,it])).values()];
+  if(!keys.length && !cols.length) return;
+  pfRefreshing=true; const btn=$('[data-pf=refresh]'); btn?.classList.add('spin');
+  let done=0, next=0, fails=0;
+  try{
+    const worker=async()=>{ while(next<keys.length){ const it=keys[next++];
+      try{ const det=await apiL(it.lang,'/cards/'+encodeURIComponent(it.cardId)); const cm=det?.pricing?.cardmarket||null;
+        P.order.forEach(id=>P.portfolios[id].items.forEach(x=>{ if(x.lang===it.lang&&x.cardId===it.cardId){ x.cm=cm; x.cmAt=Date.now(); if(det.variants) x.variants=det.variants; } })); }
+      catch(e){ fails++; }
+      pfStatus(`Preise werden aktualisiert … ${++done} / ${keys.length}`); } };
+    await Promise.all(Array.from({length:Math.min(4,keys.length)},worker));
+    for(const col of cols) for(const s of col.sources){ pfStatus(`Masterset „${col.name}“ wird aktualisiert …`); try{ await loadSetData(s.lang,s.setId,false); }catch(e){ fails++; } }
+    P.lastRefresh=Date.now(); saveP();
+    if(force) toast(fails?`Preise aktualisiert (${fails} nicht erreichbar)`:'Preise aktualisiert');
+  } finally { pfRefreshing=false; pfStatus(''); $('[data-pf=refresh]')?.classList.remove('spin'); pfSnapshot(); if(M.view==='portfolio') renderPortfolio(); }
+}
+
+/* ----- Darstellung ----- */
+function pfThumb(r,w){ return `<span class="pf-th">${r.image?`<img src="${esc(r.image)}/low.webp" alt="" loading="lazy">`:''}${lgBadge(r.lang)}</span>`; }
+function pfUniq(rows){ const m=new Map(); rows.forEach(r=>{ const x=m.get(r.key); if(x){ x.qty+=r.qty; x.value+=r.value; } else m.set(r.key,{...r}); }); return [...m.values()]; }
+function renderPortfolio(){
+  const main=$('#pfMain'); if(!main) return; $('#scanFab').hidden=true;
+  const pf=pfActive(), rows=pfRows(pf), st=pfStats(rows,pf);
+  pfCur=rows;
+  const name=pf==='all'?'Alle Portfolios':pf.name;
+  const tabs=(P.order.length>1?`<button data-pft="all" aria-current="${P.active==='all'}">Alle</button>`:'')+P.order.map(id=>{ const f=P.portfolios[id], v=pfStats(pfRows(f),f).value;
+    return `<button data-pft="${id}" aria-current="${P.active===id}">${esc(f.name)}<small>${eur(v)}</small></button>`; }).join('')+`<button class="pf-new" data-pf="new">+ Portfolio</button>`;
+  const bar=`<div class="pf-bar"><div class="pf-tabs" role="tablist">${tabs}</div>
+    <button class="pf-icon${pfRefreshing?' spin':''}" data-pf="refresh" title="Preise aktualisieren" aria-label="Preise aktualisieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></button>
+    ${pf==='all'?'':`<button class="pf-icon" data-pf="settings" title="Portfolio-Einstellungen" aria-label="Portfolio-Einstellungen"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>`}</div>`;
+
+  // Kurve
+  const hist=(pf==='all'?P.histAll:pf.hist)||[];
+  let pts, est=false;
+  if(hist.length>=2){ const cut=dKey(Date.now()-PF_RANGES[P.range]*DAY); pts=hist.filter(h=>h.d>=cut); if(pts.length<2) pts=hist.slice(-2); }
+  else if(rows.length && st.value>0){ pts=pfEstimate(rows); est=true; }
+  let chg=null;
+  if(pts && pts.length>=2){ const a=pts[0].v, b=st.value; chg={abs:b-a, pct:a?(b-a)/a:null, label:est?'≈ letzte 2 Wochen':PF_RLABEL[P.range]}; }
+  const chgHTML=c=>c?`<span class="${dirCls(c.abs)}">${arrow(c.abs)} ${signEur(c.abs)}${c.pct!=null?` (${signPct(c.pct)})`:''}</span> <span>${esc(c.label)}</span>`:'<span>Noch keine Veränderung</span>';
+  pfChart=pts&&pts.length>=2?{pts,est,base:st.value,chgHTML:chgHTML(chg)}:null;
+  const chart = pfChart ? pfChartHTML(pts,est) : `<div class="pf-empty-chart">${rows.length?'Sobald Preise geladen sind, erscheint hier die Wertkurve.':'Füge Karten hinzu oder verknüpfe ein Masterset – dann siehst du hier, wie sich der Wert entwickelt.'}</div>`;
+  const plC=dirCls(st.pl);
+  const hero=`<section class="pf-card pf-hero">
+    <div class="pf-hhead"><div style="min-width:0"><div class="pf-lbl">${esc(name)} · Depotwert</div><div class="pf-val" id="pfVal">${eur(st.value)}</div><div class="pf-chg" id="pfChg">${chgHTML(chg)}</div></div>
+      ${est||!pfChart?'':`<div class="pf-range">${Object.keys(PF_RANGES).map(k=>`<button data-pfr="${k}" aria-pressed="${P.range===k}">${k}</button>`).join('')}</div>`}</div>
+    ${chart}
+    <div class="pf-kpis">
+      <div><small>Einsatz</small><b>${st.cost?eur(st.cost):'–'}</b><span>${st.cost?`für ${rows.filter(r=>r.cost!=null).length} Pos.`:'Kaufpreise eintragen'}</span></div>
+      <div><small>Gewinn / Verlust</small><b class="${st.cost?plC:''}">${st.cost?signEur(st.pl):'–'}</b><span class="${st.cost?plC:''}">${st.cost?signPct(st.plPct):'nicht realisiert'}</span></div>
+      <div><small>Realisiert</small><b class="${st.hasSales?dirCls(st.realized):''}">${st.hasSales?signEur(st.realized):'–'}</b><span>${st.hasSales?'aus Verkäufen':'noch keine Verkäufe'}</span></div>
+      <div><small>Positionen</small><b>${st.pos}</b><span>${st.cards} Karte${st.cards===1?'':'n'}</span></div>
+    </div>
+    <p class="pf-note">Preise in Euro aus der Cardmarket-Preisübersicht (über TCGdex), Basis: <b>${esc(PF_REF[P.ref])}</b>${P.lastRefresh?` · aktualisiert ${ago(P.lastRefresh)}`:''}${st.noPrice?` · ${st.noPrice} Position${st.noPrice===1?'':'en'} ohne Preis`:''}${est?' · <b>Gestrichelte Kurve = Schätzung</b> aus den Cardmarket-Durchschnitten (30 / 7 / 1 Tag), bis die App eigene Tageswerte gesammelt hat.':''}</p>
+    <div class="pf-status" id="pfStatus"></div>
+  </section>`;
+
+  const holdings=`<section class="pf-card">
+    <div class="pf-shead"><h3>Positionen</h3><div class="pf-tools">${rows.length>6?`<input type="text" id="pfQ" placeholder="Filtern" value="${esc(pfQ)}" autocomplete="off">`:''}<select id="pfSort" aria-label="Sortierung">${Object.entries(PF_SORT).map(([k,v])=>`<option value="${k}"${P.sort===k?' selected':''}>${v}</option>`).join('')}</select>${pf==='all'?'':'<button class="btn primary" data-pf="add">+ Karte</button>'}</div></div>
+    ${rows.length?`<div class="pf-thead"><span></span><span>Karte</span><span>Anz.</span><span>Preis · 7 T</span><span>Wert</span><span>G/V</span></div>`:''}
+    <div id="pfList"></div>
+  </section>`;
+
+  // Top-Mover
+  const uniq=pfUniq(rows.filter(r=>r.price));
+  const mv=uniq.map(r=>({r,ch:rowChange(r,P.moverP)})).filter(x=>x.ch && Math.abs(x.ch.pct)>=.005);
+  const ups=mv.filter(x=>x.ch.pct>0).sort((a,b)=>b.ch.pct-a.ch.pct), downs=mv.filter(x=>x.ch.pct<0).sort((a,b)=>a.ch.pct-b.ch.pct);
+  const list=(P.moverDir==='up'?ups:downs).slice(0,6), anyEst=list.some(x=>x.ch.est);
+  const movers=`<section class="pf-card"><div class="pf-shead"><h3>Top-Mover</h3><div class="pf-mini">${Object.keys(PF_PER).map(k=>`<button data-pfp="${k}" aria-pressed="${P.moverP===k}">${PF_PLABEL[k]}</button>`).join('')}</div></div>
+    <div class="pf-seg2"><button data-pfd="up" aria-pressed="${P.moverDir==='up'}">▲ Gewinner · ${ups.length}</button><button data-pfd="down" aria-pressed="${P.moverDir==='down'}">▼ Verlierer · ${downs.length}</button></div>
+    <div class="pf-ul">${list.length?list.map(({r,ch})=>`<button class="pf-li" data-key="${esc(r.key)}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${esc(r.set)} · ${esc(r.localId)}${r.rev?' · Reverse':''}</small></span><span class="r"><b>${eur(r.price)}</b><em class="pf-pill ${dirCls(ch.pct)}">${ch.est?'≈ ':''}${signPct(ch.pct)}</em></span></button>`).join(''):`<p class="hint" style="margin:6px 2px">${uniq.length?`Keine nennenswerten ${P.moverDir==='up'?'Gewinner':'Verlierer'} in ${PF_PLABEL[P.moverP]}.`:'Noch keine Karten mit Preis.'}</p>`}</div>
+    ${anyEst?'<p class="pf-note" style="margin-top:6px">≈ = geschätzt aus Cardmarket-Durchschnitten (24 Std.: Ø 1 Tag gegen Ø 7 Tage · 7 Tage: Ø 7 gegen Ø 30 · 30 Tage: Trend gegen Ø 30). Mit eigenen Tageswerten wird es genau.</p>':''}</section>`;
+
+  // Wertvollste
+  const top=[...uniq].sort((a,b)=>b.price-a.price).slice(0,6);
+  const valuable=`<section class="pf-card"><div class="pf-shead"><h3>Wertvollste Karten</h3></div><div class="pf-ul">${top.length?top.map((r,i)=>`<button class="pf-li" data-key="${esc(r.key)}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${esc(r.set)} · ${esc(r.localId)}${r.rev?' · Reverse':''}${r.qty>1?` · ${r.qty}×`:''}</small></span><span class="r"><b>${eur(r.price)}</b><small class="flat">${st.value?Math.round(r.value/st.value*100):0} % vom Depot</small></span></button>`).join(''):'<p class="hint" style="margin:6px 2px">Noch keine Karten mit Preis.</p>'}</div></section>`;
+
+  // Verteilung nach Set
+  const bySet=new Map(); rows.forEach(r=>bySet.set(r.set||'Ohne Set',(bySet.get(r.set||'Ohne Set')||0)+r.value));
+  let sets=[...bySet.entries()].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]); if(sets.length>6){ const rest=sets.slice(5).reduce((s,x)=>s+x[1],0); sets=sets.slice(0,5).concat([['Andere Sets',rest]]); }
+  const alloc=sets.length?`<section class="pf-card"><div class="pf-shead"><h3>Verteilung nach Set</h3></div>${sets.map(([n,v])=>`<div class="pf-al"><span>${esc(n)}</span><em>${eur(v)} · ${Math.round(v/st.value*100)} %</em><div class="bar"><i style="width:${Math.max(1.5,v/sets[0][1]*100).toFixed(1)}%"></i></div></div>`).join('')}</section>`:'';
+
+  main.innerHTML=bar+`<div class="pf-grid"><div class="pf-col">${hero}${holdings}</div><div class="pf-col">${movers}${valuable}${alloc}</div></div>`;
+  renderPfList();
+  if(pfRefreshing) pfStatus('Preise werden aktualisiert …'); else if(pfSyncing) pfStatus('Mastersets werden geladen …');
+}
+function pfSorted(){
+  const q=pfQ.toLowerCase(); let xs=pfCur.map((r,i)=>({r,i}));
+  if(q) xs=xs.filter(({r})=>(r.name+' '+r.set+' '+r.localId).toLowerCase().includes(q));
+  const gain=r=>r.cost!=null&&r.price?r.value-r.cost:-Infinity, gp=r=>r.cost?((r.value-r.cost)/r.cost):-Infinity, ch=r=>rowChange(r,'7T')?.pct??-Infinity;
+  const f={value:r=>-r.value,gain:r=>-gain(r),gainPct:r=>-gp(r),chg:r=>-ch(r),price:r=>-(r.price||0),added:r=>-(r.added||0)}[P.sort];
+  xs.sort(f?(a,b)=>f(a.r)-f(b.r)||a.r.name.localeCompare(b.r.name):(a,b)=>a.r.name.localeCompare(b.r.name,'de'));
+  return xs;
+}
+function renderPfList(){
+  const el=$('#pfList'); if(!el) return;
+  if(!pfCur.length){ const pf=pfActive();
+    el.innerHTML=`<div class="pf-list-empty"><b>Noch leer</b><span>Füge einzelne Karten hinzu${pf!=='all'?' oder verknüpfe deine Mastersets – abgehakte Karten landen dann automatisch hier':''}.</span>${pf==='all'?'':`<div class="row" style="justify-content:center"><button class="btn primary" data-pf="add">+ Karte hinzufügen</button>${M.order.length?'<button class="btn" data-pf="settings">Mastersets verknüpfen</button>':''}</div>`}</div>`; return; }
+  const xs=pfSorted(), all=P.active==='all';
+  el.innerHTML=xs.length?xs.map(({r,i})=>{ const ch=rowChange(r,'7T'), g=r.cost!=null&&r.price?r.value-r.cost:null, gp=g!=null&&r.cost?g/r.cost:null;
+    const sub=[r.set, r.localId, r.rev?'Reverse':'', all?r.pf.name:''].filter(Boolean).map(esc).join(' · ');
+    return `<button class="pf-row" data-row="${i}">${pfThumb(r)}<span class="pf-nm"><b>${esc(r.name)}</b><small>${r.src==='ms'?'<i class="pf-tag">Masterset</i> ':''}${sub}<span class="pf-mq"> · ${r.qty}× ${r.price?eur(r.price):'–'}</span></small></span>
+      <span class="pf-q mono">${r.qty}</span>
+      <span class="pf-p"><span class="mono">${r.price?eur(r.price):'–'}</span><small class="${ch?dirCls(ch.pct):'flat'}">${ch?(ch.est?'≈':'')+signPct(ch.pct):'–'}</small></span>
+      <span class="pf-v"><b class="mono">${r.price?eur(r.value):'–'}</b></span>
+      <span class="pf-gl"><span class="mono ${g!=null?dirCls(g):'flat'}">${g!=null?signEur(g):'–'}</span><small class="${g!=null?dirCls(g):'flat'}">${gp!=null?signPct(gp):r.cost==null?'kein Kaufpreis':''}</small></span>
+      <span class="pf-mob"><b>${r.price?eur(r.value):'–'}</b><small class="${g!=null?dirCls(g):ch?dirCls(ch.pct):'flat'}">${g!=null?signPct(gp):ch?(ch.est?'≈':'')+signPct(ch.pct)+' 7 T':''}</small></span></button>`; }).join('')
+    : '<p class="hint" style="padding:10px">Keine Treffer.</p>';
+}
+function pfChartHTML(pts,est){
+  const W=1000,H=210, t0=dTime(pts[0].d), t1=dTime(pts[pts.length-1].d)||t0+1;
+  const vals=pts.flatMap(p=>[p.v, p.c>0?p.c:null]).filter(v=>v!=null); let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(hi-lo<Math.max(1,hi*.02)){ const m=(hi+lo)/2, s=Math.max(1,hi*.02); lo=m-s; hi=m+s; } const pad=(hi-lo)*.12; lo=Math.max(0,lo-pad); hi+=pad;
+  const X=t=>((t-t0)/Math.max(1,t1-t0)*W), Y=v=>(H-(v-lo)/(hi-lo)*H);
+  pts.forEach(p=>{ p._x=X(dTime(p.d))/W*100; p._y=Y(p.v)/H*100; });
+  const line=pts.map((p,i)=>`${i?'L':'M'}${X(dTime(p.d)).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const hasC=pts.some(p=>p.c>0), cline=hasC?pts.map((p,i)=>`${i?'L':'M'}${X(dTime(p.d)).toFixed(1)},${Y(p.c||0).toFixed(1)}`).join(''):'';
+  const up=pts[pts.length-1].v>=pts[0].v, col=up?'var(--ok)':'var(--warn)';
+  return `<div class="pf-chartwrap"><div class="pf-chart${est?' est':''}" id="pfChart" style="--c:${col}">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.24"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>
+      <line class="gl" x1="0" x2="${W}" y1="${H}" y2="${H}"/>
+      <path d="${line}L${W},${H}L0,${H}Z" fill="url(#pfg)"/>${hasC?`<path class="cb" d="${cline}"/>`:''}<path class="ln" d="${line}" style="stroke:${col}"/></svg>
+    <div class="pf-cross" hidden></div><div class="pf-dot" hidden style="background:${col}"></div><div class="pf-tip" hidden></div></div>
+    <div class="pf-axis"><span>${fmtD(pts[0].d)}</span>${hasC?`<span class="pf-legend"><span><i style="border-color:${col}"></i>Wert</span><span><i class="cb"></i>Einsatz</span></span>`:''}<span>${dKey(Date.now())===pts[pts.length-1].d?'heute':fmtD(pts[pts.length-1].d)}</span></div></div>`;
+}
+function pfChartHover(e){
+  const ch=e.currentTarget, c=pfChart; if(!c) return; const rc=ch.getBoundingClientRect(), x=(e.clientX-rc.left)/rc.width*100;
+  let best=c.pts[0]; c.pts.forEach(p=>{ if(Math.abs(p._x-x)<Math.abs(best._x-x)) best=p; });
+  const cr=ch.querySelector('.pf-cross'), dot=ch.querySelector('.pf-dot'), tip=ch.querySelector('.pf-tip');
+  cr.hidden=dot.hidden=tip.hidden=false; cr.style.left=best._x+'%'; dot.style.left=best._x+'%'; dot.style.top=best._y+'%';
+  tip.style.left=Math.min(88,Math.max(12,best._x))+'%'; tip.textContent=`${c.est?'≈ ':''}${fmtD(best.d)} · ${eur(best.v)}${best.c>0?` · Einsatz ${eur(best.c)}`:''}`;
+  $('#pfVal').textContent=eur(best.v);
+  const a=c.pts[0].v, d=best.v-a; $('#pfChg').innerHTML=`<span class="${dirCls(d)}">${arrow(d)} ${signEur(d)}${a?` (${signPct(d/a)})`:''}</span> <span>seit ${fmtD(c.pts[0].d)}</span>`;
+}
+function pfChartLeave(e){ const ch=e.currentTarget; ch.querySelectorAll('.pf-cross,.pf-dot,.pf-tip').forEach(x=>x.hidden=true); if(pfChart){ $('#pfVal').textContent=eur(pfChart.base); $('#pfChg').innerHTML=pfChart.chgHTML; } }
+
+/* ----- Sheets ----- */
+function setSheet(html,h){ if($('#sheet').hidden) openSheet(html,h); else { $('#shBody').innerHTML=html; sheetHandler=h||null; } }
+const todayISO=()=>dKey(Date.now());
+const parseEur=v=>{ v=String(v||'').trim().replace(/[^\d,.\-]/g,''); if(!v) return null; if(v.includes(',')) v=v.replace(/\./g,'').replace(',','.'); const n=Math.round(parseFloat(v)*100)/100; return isNaN(n)||n<0?null:n; };
+const fmtIn=v=>v==null?'':String(v).replace('.',',');
+function pfPriceGrid(cm,rev){ const f=k=>{ const v=cmPick(cm,k,rev); return v?eur(v):'–'; };
+  return `<div class="pf-prices">${[['low','ab'],['trend','Trend'],['avg1','Ø 1 Tag'],['avg7','Ø 7 Tage'],['avg30','Ø 30 Tage']].map(([k,l])=>`<div><small>${l}</small><b>${f(k)}</b></div>`).join('')}</div>`; }
+
+function openPfAdd(pre){
+  const pf=pfActive(); const target=pf==='all'?P.portfolios[P.order[0]]:pf;
+  if(pre){ pfAddDetail(pre,target.id); return; }
+  const lang=S.lang||'de';
+  openSheet(`<h3>Karte hinzufügen</h3>
+    <div class="row"><input type="text" id="pfAq" placeholder="Pokémon oder Kartenname, z. B. Glurak" autocomplete="off" style="flex:1;min-width:0"><select id="pfAl" aria-label="Sprache" style="flex:0 0 auto">${Object.keys(LANGS).map(l=>`<option value="${l}"${l===lang?' selected':''}>${LANGS[l]}</option>`).join('')}</select></div>
+    <div class="status" id="pfAs">Tippe einen Namen ein.</div><div class="pf-res" id="pfAr"></div>`, null);
+  const q=$('#pfAq'), ls=$('#pfAl'); let t=null, seq=0, found=[];
+  const run=async()=>{ const v=q.value.trim(), my=++seq; if(v.length<2){ $('#pfAr').innerHTML=''; $('#pfAs').textContent='Tippe einen Namen ein.'; return; }
+    $('#pfAs').textContent='Suche läuft …';
+    try{ const p=new URLSearchParams(); p.set('name',v); p.set('pagination:page',1); p.set('pagination:itemsPerPage',60);
+      const res=await apiL(ls.value,'/cards?'+p.toString().replace(/%3A/g,':')); if(my!==seq) return;
+      found=(res||[]).filter(c=>c.image);
+      $('#pfAs').textContent=found.length?`${found.length} Treffer – Karte antippen`:'Keine Treffer mit Bild. Andere Sprache probieren?';
+      $('#pfAr').innerHTML=found.map((c,i)=>`<button data-i="${i}"><div class="ph"><img src="${esc(c.image)}/low.webp" alt="" loading="lazy"></div><span><b>${esc(c.name)}</b></span><span>${esc(setNameOf(c.id))} · ${esc(c.localId)}</span></button>`).join('');
+    }catch(e){ if(my===seq) $('#pfAs').textContent='Suche fehlgeschlagen – Internetverbindung prüfen.'; } };
+  q.oninput=()=>{ clearTimeout(t); t=setTimeout(run,350); }; ls.onchange=run;
+  $('#pfAr').onclick=e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const c=found[+b.dataset.i]; pfAddDetail({id:c.id,lang:ls.value,name:c.name,localId:c.localId,img:c.image},target.id); };
+  setTimeout(()=>q.focus(),60);
+}
+async function pfAddDetail(c,pfId){
+  const lang=c.lang||S.lang||'de';
+  const st={variant:'normal', qty:1, pfId, info:null};
+  const paint=()=>{ const d=st.info?.det, cm=d?.pricing?.cardmarket||null, rev=st.variant==='reverse', cur=pfPrice(cm,rev), hasRev=!!(d?.variants?.reverse || cmPick(cm,'trend',true));
+    setSheet(`<div class="pf-det"><img src="${esc(c.img||d?.image||'')}/low.webp" alt=""><div><h3>${lgBadge(lang)} ${esc(c.name)}</h3><div class="hint">${esc([d?.set?.name||c.setName||setNameOf(c.id), c.localId&&('Nr. '+c.localId), d?.rarity].filter(Boolean).join(' · '))}</div>
+      ${st.info?(cm?`<div class="hint" style="margin-top:6px">Aktuell <b>${cur?eur(cur):'–'}</b> (${esc(PF_REF[P.ref])})</div>${pfPriceGrid(cm,rev)}`:'<div class="hint" style="margin-top:6px">Für diese Karte gibt es keinen Cardmarket-Preis.</div>'):'<div class="hint" style="margin-top:6px">Lade Preise …</div>'}</div></div>
+      <div class="pf-form">
+        ${hasRev?`<div class="pfl full">Variante<span class="tseg" style="align-self:flex-start"><button type="button" role="radio" data-sh="var" data-v="normal" aria-checked="${!rev}">Standard</button><button type="button" role="radio" data-sh="var" data-v="reverse" aria-checked="${rev}">Reverse Holo</button></span></div>`:''}
+        <div class="pfl">Anzahl<div class="stepper"><button type="button" data-sh="dec">−</button><span id="pfAqty">${st.qty}</span><button type="button" data-sh="inc">+</button></div></div>
+        <label>Kaufpreis pro Karte<input type="text" inputmode="decimal" id="pfApaid" placeholder="${cur?fmtIn(cur.toFixed(2))+' €':'z. B. 4,50'}" value="${esc(st.paid||'')}"></label>
+        <label>Kaufdatum<input type="date" id="pfAdate" value="${esc(st.date||todayISO())}"></label>
+        <label>Zustand<select id="pfAcond">${CONDS.map(([v,l])=>`<option value="${v}"${(st.cond||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+        ${P.order.length>1?`<label class="full">Portfolio<select id="pfApf">${P.order.map(id=>`<option value="${id}"${id===st.pfId?' selected':''}>${esc(P.portfolios[id].name)}</option>`).join('')}</select></label>`:''}
+      </div>
+      <p class="hint" style="margin:0">Ohne Kaufpreis zählt die Karte zum Depotwert, aber nicht zu Einsatz und Gewinn.</p>
+      <div class="pf-acts"><button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="save"${st.info?'':' disabled'}>Ins Portfolio</button></div>`, pfAddHandler);
+  };
+  const keep=()=>{ st.paid=$('#pfApaid')?.value; st.date=$('#pfAdate')?.value; st.cond=$('#pfAcond')?.value; if($('#pfApf')) st.pfId=$('#pfApf').value; };
+  const pfAddHandler=(a,b)=>{ keep();
+    if(a==='var'){ st.variant=b.dataset.v; paint(); return; }
+    if(a==='inc'||a==='dec'){ st.qty=Math.max(1,Math.min(999,st.qty+(a==='inc'?1:-1))); $('#pfAqty').textContent=st.qty; return; }
+    if(a==='save'){ const d=st.info?.det||{}; const paid=parseEur(st.paid);
+      const it={id:uid(), cardId:c.id, lang, name:d.name||c.name, setName:d.set?.name||c.setName||setNameOf(c.id), localId:d.localId||c.localId, image:d.image||c.img, rarity:d.rarity||null, variant:st.variant, variants:d.variants||null,
+        qty:st.qty, paid, date:st.date||todayISO(), cond:st.cond||null, cm:d.pricing?.cardmarket||null, cmAt:Date.now(), en:st.info?.enName||null, code:st.info?.code||null, added:Date.now()};
+      const f=P.portfolios[st.pfId]||P.portfolios[P.order[0]];
+      const ex=f.items.find(x=>x.lang===it.lang&&x.cardId===it.cardId&&x.variant===it.variant&&((x.paid==null)===(it.paid==null)));
+      if(ex){ if(ex.paid!=null) ex.paid=Math.round((ex.paid*ex.qty+it.paid*it.qty)/(ex.qty+it.qty)*100)/100; ex.qty+=it.qty; ex.cm=it.cm; ex.cmAt=it.cmAt; }
+      else f.items.push(it);
+      saveP(); closeSheet(); sfx('place'); buzz(8); toast(`${it.name} → ${f.name}${ex?' (zusammengeführt)':''}`);
+      if(M.view==='portfolio'){ pfSnapshot(); renderPortfolio(); } }
+  };
+  paint();
+  st.info=await cardDetails({id:c.id,lang});
+  if(!$('#sheet').hidden && $('#pfAqty')) paint();
+}
+function openPfRow(r){
+  if(!r) return;
+  const rev=r.rev, cm=r.cm, ch7=rowChange(r,'7T'), g=r.cost!=null&&r.price?r.value-r.cost:null;
+  const head=`<div class="pf-det"><img src="${esc(r.image||'')}/low.webp" alt=""><div><h3>${lgBadge(r.lang)} ${esc(r.name)}</h3><div class="hint">${esc([r.set, r.localId&&('Nr. '+r.localId), r.rarity, rev?'Reverse Holo':''].filter(Boolean).join(' · '))}</div>
+    <div class="hint" style="margin-top:6px">Aktuell <b>${r.price?eur(r.price):'–'}</b>${ch7?` · <span class="${dirCls(ch7.pct)}">${ch7.est?'≈ ':''}${signPct(ch7.pct)} in 7 Tagen</span>`:''}</div>${cm?pfPriceGrid(cm,rev):''}</div></div>
+    ${pfSparkFor(r)}`;
+  if(r.src==='ms'){
+    openSheet(head+`<div class="sw-list"><div class="mrow"><span>Anzahl</span><b>${r.qty}</b></div><div class="mrow"><span>Wert</span><b>${r.price?eur(r.value):'–'}</b></div>${r.cost!=null?`<div class="mrow"><span>Kaufpreis</span><b>${eur(r.cost)}</b></div><div class="mrow"><span>Gewinn / Verlust</span><b class="${dirCls(g)}">${g!=null?signEur(g):'–'}</b></div>`:''}</div>
+      <p class="hint" style="margin:0">Diese Karte kommt automatisch aus dem Masterset <b>${esc(r.col.name)}</b>. Anzahl und Kaufpreis änderst du dort (Lupe).</p>
+      <div class="pf-acts"><a class="btn" href="${esc(r.href)}" target="_blank" rel="noopener">Cardmarket ↗</a><button class="btn primary" data-sh="ms">Im Masterset öffnen</button></div>`,
+      a=>{ if(a==='ms'){ closeSheet(); M.active=r.col.id; msEdit=null; saveM(); showM('masters'); } });
+    return;
+  }
+  const it=r.it, f=r.pf; let armed=false;
+  const paint=()=>setSheet(head+`<div class="pf-form">
+      <div class="pfl">Anzahl<div class="stepper"><button type="button" data-sh="dec">−</button><span id="pfEqty">${it.qty}</span><button type="button" data-sh="inc">+</button></div></div>
+      <label>Kaufpreis pro Karte<input type="text" inputmode="decimal" id="pfEpaid" placeholder="z. B. 4,50" value="${esc(fmtIn(it.paid))}"></label>
+      <label>Kaufdatum<input type="date" id="pfEdate" value="${esc(it.date||'')}"></label>
+      <label>Zustand<select id="pfEcond">${CONDS.map(([v,l])=>`<option value="${v}"${(it.cond||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+      ${P.order.length>1?`<label class="full">Portfolio<select id="pfEpf">${P.order.map(id=>`<option value="${id}"${id===f.id?' selected':''}>${esc(P.portfolios[id].name)}</option>`).join('')}</select></label>`:''}
+    </div>
+    <div class="sw-list"><div class="mrow"><span>Wert</span><b>${r.price?eur(r.price*it.qty):'–'}</b></div><div class="mrow"><span>Gewinn / Verlust</span><b class="${g!=null?dirCls(g):''}">${g!=null?`${signEur(g)} (${signPct(r.cost?g/r.cost:null)})`:'Kaufpreis fehlt'}</b></div></div>
+    <div class="pf-acts"><button class="btn danger${armed?' armed':''}" data-sh="del">${armed?'Wirklich entfernen?':'Entfernen'}</button><button class="btn" data-sh="sell">Verkauf erfassen</button></div>
+    <div class="pf-acts"><a class="btn" href="${esc(r.href)}" target="_blank" rel="noopener">Cardmarket ↗</a><button class="btn primary" data-sh="save">Speichern</button></div>`, h);
+  const h=(a)=>{
+    if(a==='inc'||a==='dec'){ it._q=Math.max(1,Math.min(999,(it._q??it.qty)+(a==='inc'?1:-1))); $('#pfEqty').textContent=it._q; return; }
+    if(a==='del'){ if(!armed){ armed=true; const b=$('[data-sh=del]'); b.classList.add('armed'); b.textContent='Wirklich entfernen?'; return; } f.items=f.items.filter(x=>x!==it); saveP(); closeSheet(); sfx('off'); toast('Position entfernt'); renderPortfolio(); return; }
+    if(a==='sell'){ delete it._q; openPfSell(r); return; }
+    if(a==='save'){ if(it._q!=null){ it.qty=it._q; delete it._q; } it.paid=parseEur($('#pfEpaid').value); it.date=$('#pfEdate').value||null; it.cond=$('#pfEcond').value||null;
+      const to=$('#pfEpf')?.value; if(to && to!==f.id && P.portfolios[to]){ f.items=f.items.filter(x=>x!==it); P.portfolios[to].items.push(it); toast('Verschoben nach '+P.portfolios[to].name); }
+      saveP(); closeSheet(); pfSnapshot(); renderPortfolio(); }
+  };
+  delete it._q; paint();
+}
+function pfSparkFor(r){ const h=(P.ph[r.key]||[]).slice(-90); if(h.length<2) return ''; const a=h[0].v, b=h[h.length-1].v;
+  return `<div><div class="pf-axis" style="margin:0 0 2px"><span>Preisverlauf seit ${fmtD(h[0].d)}</span><span class="${dirCls(b-a)}">${signPct((b-a)/a)}</span></div>${sparkSVG(h,'psp',400,54)}</div>`; }
+function openPfSell(r){
+  const it=r.it, f=r.pf;
+  openSheet(`<h3>Verkauf erfassen</h3><p class="hint" style="margin:0">${esc(it.name)} · ${esc(it.setName||'')} ${esc(it.localId||'')}${it.paid!=null?` · Kaufpreis ${eur(it.paid)}`:''}</p>
+    <div class="pf-form"><label>Anzahl (von ${it.qty})<input type="number" id="pfSq" min="1" max="${it.qty}" value="${it.qty}"></label><label>Verkaufspreis pro Karte<input type="text" inputmode="decimal" id="pfSp" value="${r.price?fmtIn(r.price.toFixed(2)):''}"></label></div>
+    <p class="hint" style="margin:0">Der Gewinn wird als „Realisiert“ verbucht und die Anzahl verringert.</p>
+    <div class="pf-acts"><button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="ok">Verkaufen</button></div>`, a=>{
+    if(a!=='ok') return; const q=Math.max(1,Math.min(it.qty,parseInt($('#pfSq').value,10)||0)), p=parseEur($('#pfSp').value);
+    if(p==null){ toast('Bitte einen Verkaufspreis eintragen'); return; }
+    const gain=it.paid!=null?(p-it.paid)*q:null; if(gain!=null) f.realized=Math.round(((f.realized||0)+gain)*100)/100;
+    f.sales.push({t:Date.now(),name:it.name,cardId:it.cardId,lang:it.lang,qty:q,price:p,paid:it.paid,gain});
+    it.qty-=q; if(it.qty<=0) f.items=f.items.filter(x=>x!==it);
+    saveP(); closeSheet(); sfx(gain>0?'mile':'place'); toast(gain!=null?`Verkauft · ${signEur(gain)} realisiert`:'Verkauf erfasst'); pfSnapshot(); renderPortfolio(); });
+}
+function openPfSettings(isNew){
+  const f=isNew?null:pfActive(); if(!isNew && f==='all') return; let armed=false;
+  const mode=f?(f.masters==='all'?'all':(f.masters.length?'pick':'none')):'none';
+  const sel=new Set(f&&Array.isArray(f.masters)?f.masters:[]);
+  const st={mode};
+  const paint=()=>setSheet(`<h3>${isNew?'Neues Portfolio':'Portfolio bearbeiten'}</h3>
+    <label class="lbl" for="pfSn">Name</label><input type="text" id="pfSn" value="${esc(f?f.name:'')}" placeholder="z. B. Investment, Graded, Japan" autocomplete="off">
+    <label class="lbl">Karten aus Mastersets übernehmen</label>
+    <span class="tseg" style="align-self:flex-start">${[['all','Alle'],['pick','Auswahl'],['none','Keine']].map(([v,l])=>`<button type="button" role="radio" data-sh="mode" data-v="${v}" aria-checked="${st.mode===v}">${l}</button>`).join('')}</span>
+    ${st.mode==='pick'?(M.order.length?`<div class="pf-chk">${M.order.map(id=>{ const c=M.collections[id]; return c?`<label>${esc(c.name)}<input type="checkbox" data-col="${id}"${sel.has(id)?' checked':''}></label>`:''; }).join('')}</div>`:'<p class="hint" style="margin:0">Noch keine Mastersets angelegt.</p>'):''}
+    <p class="hint" style="margin:0">${st.mode==='all'?'Alles, was du in einem Masterset abhakst – auch künftige Mastersets –, erscheint automatisch in diesem Portfolio.':st.mode==='pick'?'Nur die gewählten Mastersets fließen ein.':'Nur Karten, die du hier selbst hinzufügst.'}</p>
+    <label class="lbl" for="pfSr">Preisbasis (für alle Portfolios)</label><select id="pfSr" class="full">${Object.entries(PF_REF).map(([k,v])=>`<option value="${k}"${P.ref===k?' selected':''}>${v}</option>`).join('')}</select>
+    <div class="pf-acts">${!isNew&&P.order.length>1?`<button class="btn danger" data-sh="del">Löschen</button>`:''}<button class="btn" data-sh="close">Abbrechen</button><button class="btn primary" data-sh="save">${isNew?'Anlegen':'Speichern'}</button></div>`, h);
+  const keep=()=>{ document.querySelectorAll('#shBody [data-col]').forEach(x=>{ if(x.checked) sel.add(x.dataset.col); else sel.delete(x.dataset.col); }); st.name=$('#pfSn').value; st.ref=$('#pfSr').value; };
+  const h=(a,b)=>{ keep();
+    if(a==='mode'){ st.mode=b.dataset.v; paint(); $('#pfSn').value=st.name; $('#pfSr').value=st.ref; return; }
+    if(a==='del'){ if(!armed){ armed=true; b.classList.add('armed'); b.textContent=`„${f.name}“ wirklich löschen?`; return; } delete P.portfolios[f.id]; P.order=P.order.filter(x=>x!==f.id); P.active=P.order[0]; saveP(); closeSheet(); toast('Portfolio gelöscht'); renderPortfolio(); return; }
+    if(a==='save'){ const name=(st.name||'').trim()||(isNew?'Portfolio '+(P.order.length+1):f.name);
+      const masters=st.mode==='all'?'all':st.mode==='pick'?[...sel].filter(id=>M.collections[id]):[];
+      const t=isNew?newPf(name,masters):f; t.name=name; t.masters=masters; P.active=t.id;
+      const refChanged=P.ref!==st.ref; P.ref=st.ref;
+      saveP(); closeSheet(); if(isNew){ sfx('mile'); toast('Portfolio angelegt'); }
+      if(refChanged) toast('Preisbasis: '+PF_REF[P.ref]);
+      pfReady=false; renderPortfolio(); pfSync(); }
+  };
+  paint();
+}
+function bindPortfolio(){
+  const main=$('#pfMain');
+  main.onclick=e=>{
+    const t=e.target.closest('[data-pft]'); if(t){ P.active=t.dataset.pft; pfQ=''; saveP(); sfx('flip'); renderPortfolio(); return; }
+    const r=e.target.closest('[data-pfr]'); if(r){ P.range=r.dataset.pfr; saveP(); renderPortfolio(); return; }
+    const p=e.target.closest('[data-pfp]'); if(p){ P.moverP=p.dataset.pfp; saveP(); renderPortfolio(); return; }
+    const d=e.target.closest('[data-pfd]'); if(d){ P.moverDir=d.dataset.pfd; saveP(); renderPortfolio(); return; }
+    const row=e.target.closest('[data-row]'); if(row){ openPfRow(pfCur[+row.dataset.row]); return; }
+    const li=e.target.closest('[data-key]'); if(li){ openPfRow(pfCur.find(x=>x.key===li.dataset.key)); return; }
+    const b=e.target.closest('[data-pf]'); if(!b) return; const a=b.dataset.pf;
+    if(a==='add') openPfAdd();
+    if(a==='new') openPfSettings(true);
+    if(a==='settings') openPfSettings(false);
+    if(a==='refresh') pfRefresh(true);
+  };
+  main.oninput=e=>{ if(e.target.id==='pfQ'){ pfQ=e.target.value.trim(); renderPfList(); } };
+  main.onchange=e=>{ if(e.target.id==='pfSort'){ P.sort=e.target.value; saveP(); renderPfList(); } };
+  main.addEventListener('pointermove',e=>{ const ch=e.target.closest?.('#pfChart'); if(ch) pfChartHover({currentTarget:ch,clientX:e.clientX}); });
+  main.addEventListener('pointerout',e=>{ const ch=e.target.closest?.('#pfChart'); if(ch && !ch.contains(e.relatedTarget)) pfChartLeave({currentTarget:ch}); });
+}
+function showPortfolio(){
+  renderPortfolio();
+  if(!pfReady) pfSync(); else { pfSnapshot(); pfRefresh(false); }
 }
 
 /* ---------- Web-App (PWA) ---------- */
@@ -2663,7 +3265,7 @@ function initPWA(){
   if(hosted && ios && !standalone && !dismissed) setTimeout(()=>{ $('#installBar').hidden=false; },1500);
   $('#installClose').onclick=()=>{ $('#installBar').hidden=true; try{ localStorage.setItem('bp_install_hint','1'); }catch(e){} };
   // Shortcuts vom Homescreen-Symbol (#suche, #mastersets)
-  const route=()=>{ const h=location.hash.slice(1); if(h==='suche') showM('cards'); else if(h==='mastersets') showM('masters'); else if(h==='binder') showM('binder'); };
+  const route=()=>{ const h=location.hash.slice(1); if(h==='suche') showM('cards'); else if(h==='mastersets') showM('masters'); else if(h==='portfolio') showM('portfolio'); else if(h==='binder') showM('binder'); };
   addEventListener('hashchange',route); route();
 }
 
@@ -2671,9 +3273,10 @@ function initPWA(){
   const saved=await store.get('state');
   if(saved && Array.isArray(saved.pages)){ S=saved; normalize(); } else defaultState();
   adoptMasters(await store.get('masters'));
+  adoptPortfolio(await store.get('portfolio'));
   await loadBinderIndex();
-  document.body.dataset.m = M.view==='masters' ? 'masters' : 'binder';
-  bind(); bindMasters(); $('#langSel').value=S.lang; renderAll(); setView(M.view||'binder'); initPWA();
+  document.body.dataset.m = ['masters','portfolio'].includes(M.view) ? M.view : 'binder';
+  bind(); bindMasters(); bindTheme(); bindPortfolio(); $('#langSel').value=S.lang; renderAll(); setView(M.view||'binder'); initPWA();
   await loadSets(); loadArtists(); loadRarities();
   if(!saved){ $('#q').value='Pikachu'; search(); }
 })();
