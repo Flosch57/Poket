@@ -81,6 +81,11 @@ label.lbl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var
 .status{font-size:12.5px;color:var(--muted);min-height:1.2em}
 .status.err{color:var(--warn)}
 
+.rfbar{display:flex;gap:8px}
+.rfbar select{flex:1;min-width:0}
+.res .ph.noimg,.pf-res .ph.noimg{display:grid;place-items:center;text-align:center;padding:6px;background:var(--panel2,var(--bg));border:1px dashed var(--line)}
+.ph.noimg span{font-size:10.5px;color:var(--muted)}
+.res .ph .imgl{position:absolute;left:4px;top:4px;font:600 9px/1 ui-monospace,monospace;font-style:normal;background:rgba(10,12,18,.72);color:#fff;padding:2px 4px;border-radius:4px}
 #results{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .res{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:grab}
 .res .ph{aspect-ratio:63/88;width:100%;border-radius:5px;background:var(--bg);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18)}
@@ -1208,6 +1213,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
         </form>
         <div class="target" id="target"></div>
         <div class="status" id="searchStatus"></div>
+        <div class="rfbar" id="resFilter" hidden><select id="resSet" aria-label="Set"></select><select id="resRar" aria-label="Seltenheit"></select></div>
         <div id="results"></div>
         <button class="btn" id="moreBtn" hidden style="justify-content:center">Weitere Treffer laden</button>
         <fieldset>
@@ -1341,7 +1347,7 @@ body.mode-pf header .hmenu .bonly,body.mode-pf header .hmenu .mbtns .bonly{displ
 
 <script>
 const $ = s => document.querySelector(s);
-const APP_VERSION = 'bp-18'; // gleich halten mit VERSION in sw.js
+const APP_VERSION = 'bp-19'; // gleich halten mit VERSION in sw.js
 const CW = 63, CH = 88, PAD = 6;
 const API = 'https://api.tcgdex.net/v2/';
 const LANGS = {de:'DE',en:'EN',fr:'FR',it:'IT',es:'ES',pt:'PT',ja:'JA'};
@@ -1579,17 +1585,45 @@ async function loadArtists(){
   try{ const list=await api('/illustrators'); $('#artistList').innerHTML=list.filter(Boolean).sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join(''); }catch(e){}
 }
 // Schnellfilter: Teilwort-Suche in der Seltenheit (greift bei englischen Seltenheitsnamen)
-const RARITY_PRESETS=[['holo','Holo (alle Holo-Seltenheiten)'],['rare','Rare (alles ab Rare)'],['illustration','Illustration Rare + Special Illustration Rare'],['special illustration','Special Illustration Rare'],['full art','Full Art'],['ultra','Ultra Rare'],['double','Double Rare'],['secret','Secret Rare'],['hyper','Hyper Rare / Gold'],['shiny','Shiny'],['radiant','Radiant'],['amazing','Amazing Rare'],['ace spec','ACE SPEC'],['promo','Promo']];
+const RARITY_PRESETS_BY={
+  en:[['holo','Holo (alle Holo-Seltenheiten)'],['rare','Rare (alles ab Rare)'],['illustration','Illustration Rare + Special Illustration Rare'],['special illustration','Special Illustration Rare'],['full art','Full Art'],['ultra','Ultra Rare'],['double','Double Rare'],['secret','Secret Rare'],['hyper','Hyper Rare / Gold'],['shiny','Shiny'],['radiant','Radiant'],['amazing','Amazing Rare'],['ace spec','ACE SPEC'],['promo','Promo']],
+  de:[['holografisch','Holo (alle Holo-Seltenheiten)'],['selten','Selten (alles ab Selten)'],['illustration','Illustration Rare + Special Illustration Rare'],['besondere illustration','Special Illustration Rare'],['vollkunst','Full Art Trainer'],['ultra','Ultra Rare'],['doppelselten','Double Rare'],['versteckt','Secret Rare'],['hyper','Hyper Rare / Gold'],['shiny','Shiny'],['strahlend','Radiant'],['atemberaubend','Amazing Rare'],['ass-klasse','ACE SPEC'],['promo','Promo']]
+};
+const rarityPresets=lang=>RARITY_PRESETS_BY[lang]||[];
+function rarityOptions(lang,exact){ const pre=rarityPresets(lang);
+  return '<option value="">Alle Seltenheiten</option>'+
+    (pre.length?`<optgroup label="Schnellfilter">${pre.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</optgroup>`:'')+
+    (exact?`<optgroup label="Exakte Seltenheit (${LANGS[lang]})">${exact}</optgroup>`:''); }
 async function loadRarities(){
   const sel=$('#raritySel'), cur=sel.value; let exact='';
   try{ const list=await api('/rarities'); exact=list.filter(Boolean).filter(r=>r.toLowerCase()!=='none').map(r=>`<option value="eq:${esc(r)}">${esc(r)}</option>`).join(''); }catch(e){}
-  sel.innerHTML='<option value="">Alle Seltenheiten</option>'+
-    `<optgroup label="Schnellfilter">${RARITY_PRESETS.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</optgroup>`+
-    (exact?`<optgroup label="Exakte Seltenheit (${LANGS[S.lang]})">${exact}</optgroup>`:'');
+  sel.innerHTML=rarityOptions(S.lang,exact);
   sel.value=cur; if(sel.value!==cur) sel.value='';
+  const rr=$('#resRar'); if(rr){ rr.innerHTML=sel.innerHTML; rr.value=sel.value; }
 }
-const rarityLabel=v=>v.startsWith('eq:')?v.slice(3):(RARITY_PRESETS.find(p=>p[0]===v)||[,v])[1];
-const PER_PAGE=250; let lastSearch=null, lastMissing=0;
+const rarityLabel=(v,lang=S.lang)=>v.startsWith('eq:')?v.slice(3):(rarityPresets(lang).find(p=>p[0]===v)||[,v])[1];
+const PER_PAGE=250; let lastSearch=null, lastMissing=0, resSetF='';
+// Namensvergleich: Groß/klein, Akzente, Bindestriche egal („Turtok ex“ findet „Turtok-ex“ und „Turtok EX“)
+const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function nameMatcher(q){ const toks=normName(q).split(' ').filter(Boolean);
+  return n=>{ const words=normName(n).split(' '), joined=words.join(''); return toks.every(t=>words.some(w=>w.startsWith(t))||(t.length>=3&&joined.includes(t))); }; }
+const apiTerm=q=>q.trim().split(/[\s\-]+/).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||q.trim();
+async function fetchAllCards(lang,params,onPage){ const out=[];
+  for(let pg=1;pg<=8;pg++){ if(onPage) onPage(pg); const p=new URLSearchParams(params); p.set('pagination:page',pg); p.set('pagination:itemsPerPage',PER_PAGE);
+    const part=await apiL(lang,'/cards?'+p.toString().replace(/%3A/g,':')); out.push(...part); if(part.length<PER_PAGE) break; }
+  return out; }
+// Fehlt das Bild in der gewählten Sprache, das englische Kartenbild verwenden
+const enImg=new Map();
+async function resolveImg(c){ if(c.img) return c.img;
+  if(!enImg.has(c.id)) enImg.set(c.id, apiL('en','/cards/'+encodeURIComponent(c.id)).then(d=>d?.image||null).catch(()=>null));
+  const im=await enImg.get(c.id); if(im && !c.img){ c.img=im; c.imgLang='en'; } return c.img||null; }
+async function resolveImgs(list,onEach){ const todo=list.filter(c=>!c.img); let i=0;
+  const worker=async()=>{ while(i<todo.length){ const c=todo[i++]; if(await resolveImg(c)) onEach(c); } };
+  await Promise.all(Array.from({length:6},worker)); }
+function setOptions(list,lang,cur){ const cnt=new Map(); list.forEach(c=>{ const sid=c.id.slice(0,c.id.lastIndexOf('-')); cnt.set(sid,(cnt.get(sid)||0)+1); });
+  const order=(setsCache[lang]||[]).map(x=>x.id); const ids=[...cnt.keys()].sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ib<0?-1:ib)-(ia<0?-1:ia); });
+  const nm=id=>(setsCache[lang]||[]).find(x=>x.id===id)?.name||id;
+  return `<option value="">Alle Sets · ${list.length}</option>`+ids.map(id=>`<option value="${esc(id)}"${id===cur?' selected':''}>${esc(nm(id))} · ${cnt.get(id)}</option>`).join(''); }
 // Kombinierbar: Pokémon-Name, Artist und Set. Nur Set (+Name) → Set-Endpunkt; sobald ein Artist dabei ist → Karten-Filter der API, Set wird lokal gefiltert.
 async function search(more){
   const q=$('#q').value.trim(), artist=$('#artist').value.trim(), set=$('#setSel').value, rarity=$('#raritySel').value;
@@ -1598,36 +1632,39 @@ async function search(more){
   const L=lastSearch; status('Suche läuft …'); $('#moreBtn').hidden=true;
   if(!more) $('#results').innerHTML=Array.from({length:12},()=>'<div class="res sk"><div class="ph"></div><i></i><i style="width:60%"></i></div>').join('');
   try{
-    let cards, setName=null, hasMore=false;
+    let cards, setName=null, hasMore=false; const match=L.q?nameMatcher(L.q):null;
     if(L.set && !L.artist && !L.rarity){
       const d=await api('/sets/'+encodeURIComponent(L.set)); cards=d.cards||[]; setName=d.name;
-      if(L.q){ const n=L.q.toLowerCase(); cards=cards.filter(c=>c.name.toLowerCase().includes(n)); }
     } else {
-      const fetchPage=async page=>{ const p=new URLSearchParams();
-        if(L.q) p.set('name',L.q);
-        if(L.artist) p.set('illustrator',L.artist);
-        if(L.rarity) p.set('rarity',L.rarity);
-        p.set('pagination:page',page); p.set('pagination:itemsPerPage',PER_PAGE);
-        return api('/cards?'+p.toString().replace(/%3A/g,':')); };
-      if(L.set){
-        // Set lokal filtern: alle Seiten durchgehen (max. 20), damit keine Karten des Sets fehlen
-        cards=[]; for(let pg=1;pg<=20;pg++){ status(`Suche läuft … (Seite ${pg})`); const part=await fetchPage(pg); cards.push(...part); if(part.length<PER_PAGE) break; }
-        cards=cards.filter(c=>c.id.startsWith(L.set+'-'));
+      const params={}; if(L.q) params.name=apiTerm(L.q); if(L.artist) params.illustrator=L.artist; if(L.rarity) params.rarity=L.rarity;
+      if(L.set || L.q){
+        // alle Seiten holen (max. 2000 Karten), damit keine Treffer fehlen
+        cards=await fetchAllCards(S.lang,params,pg=>{ if(pg>1) status(`Suche läuft … (Seite ${pg})`); });
+        if(L.set) cards=cards.filter(c=>c.id.startsWith(L.set+'-'));
       } else {
-        cards=await fetchPage(L.page); hasMore=cards.length===PER_PAGE;
+        const p=new URLSearchParams(params); p.set('pagination:page',L.page); p.set('pagination:itemsPerPage',PER_PAGE);
+        cards=await api('/cards?'+p.toString().replace(/%3A/g,':')); hasMore=cards.length===PER_PAGE;
       }
     }
-    const withImg=cards.filter(c=>c.image);
-    results=results.concat(withImg.map(c=>({id:c.id, name:c.name, localId:c.localId, img:c.image, lang:S.lang, setName:setName||setNameOf(c.id), artist:L.artist||undefined, rarity:L.rarity?rarityLabel(L.rarity):undefined})));
-    lastMissing+=cards.length-withImg.length;
+    if(match) cards=cards.filter(c=>match(c.name));
+    const lang=S.lang;
+    results=results.concat(cards.map(c=>({id:c.id, name:c.name, localId:c.localId, img:c.image, lang, setName:setName||setNameOf(c.id), artist:L.artist||undefined, rarity:L.rarity?rarityLabel(L.rarity):undefined})));
+    if(!more && !results.some(c=>c.id.startsWith(resSetF+'-'))) resSetF='';
     const what=[L.q&&`„${L.q}“`, L.artist&&`Artist ${L.artist}`, L.set&&(setName||setNameOf(L.set+'-x')), L.rarity&&rarityLabel(L.rarity)].filter(Boolean).join(' · ');
-    status(results.length ? `${results.length} Karten für ${what}${lastMissing?` · ${lastMissing} ohne Bild in dieser Sprache`:''}` : (lastMissing?'Keine Bilder in dieser Sprache':`Keine Treffer für ${what}.`));
+    status(results.length ? `${results.length} Karten für ${what}` : `Keine Treffer für ${what}`);
     $('#moreBtn').hidden=!hasMore;
     renderResults();
+    resolveImgs(results,c=>{ const k=results.indexOf(c), b=document.querySelector(`#results .res[data-k="${k}"] .ph`); if(b) b.outerHTML=resThumb(c); });
   }catch(e){ renderResults(); status('Keine Verbindung',true); }
 }
+const visResults=()=>resSetF?results.filter(c=>c.id.startsWith(resSetF+'-')):results;
+const resThumb=c=>c.img?`<div class="ph tilt"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false">${c.imgLang?`<i class="imgl">${esc(c.imgLang.toUpperCase())}</i>`:''}</div>`:`<div class="ph noimg"><span>${esc(c.name)}<br>${esc(c.localId)}</span></div>`;
 function renderResults(){
-  $('#results').innerHTML=results.map((c,k)=>`<button class="res" data-k="${k}" draggable="${!COARSE}" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}"><div class="ph tilt"><img src="${esc(c.img)}/low.webp" alt="${esc(c.name)}" loading="lazy" draggable="false"></div><span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`).join('');
+  const bar=$('#resFilter'), multi=new Set(results.map(c=>c.id.slice(0,c.id.lastIndexOf('-')))).size>1;
+  bar.hidden=!(results.length || $('#raritySel').value) || (!multi && !$('#raritySel').value && results.length<12);
+  $('#resSet').innerHTML=setOptions(results,S.lang,resSetF); $('#resSet').value=resSetF; $('#resSet').hidden=!multi && !resSetF;
+  $('#resRar').innerHTML=$('#raritySel').innerHTML; $('#resRar').value=$('#raritySel').value;
+  $('#results').innerHTML=results.map((c,k)=>(!resSetF||c.id.startsWith(resSetF+'-'))?`<button class="res" data-k="${k}" draggable="${!COARSE}" title="${esc(c.name)} · ${esc(c.setName)} ${esc(c.localId)}">${resThumb(c)}<span><b>${esc(c.name)}</b>${esc(c.setName)} · <span class="mono">${esc(c.localId)}</span></span></button>`:'').join('');
 }
 
 /* ---------- placing ---------- */
@@ -2507,7 +2544,7 @@ function openFromElement(el){
     const list=[]; let idx=0;
     [S.spread*2,S.spread*2+1].forEach(pp=>S.pages[pp]?.slots.forEach((c,ii)=>{ if(!c) return; if(pp===p&&ii===i) idx=list.length; list.push({...c,lang:c.lang||S.lang,where:`Binder: Seite ${pp+1} · Feld ${ii+1}`}); }));
     openCardView(list,idx); return true; }
-  if(el.matches('.res')){ const k=+el.dataset.k; if(!results[k]) return false; openCardView(results.map(r=>({...r,lang:r.lang||S.lang})),k); return true; }
+  if(el.matches('.res')){ const k=+el.dataset.k; if(!results[k]?.img) return false; const vis=visResults().filter(r=>r.img); openCardView(vis.map(r=>({...r,lang:r.lang||S.lang})),Math.max(0,vis.indexOf(results[k]))); return true; }
   const key=el.dataset.key||el.closest('[data-key]')?.dataset.key; if(!key||!msIndex.has(key)) return false;
   openInspect(key); return true;
 }
@@ -2771,10 +2808,12 @@ function bind(){
   $('#setSel').onchange=()=>search();
   $('#raritySel').onchange=()=>search();
   $('#moreBtn').onclick=()=>search(true);
-  $('#resetSearch').onclick=()=>{ $('#q').value=''; $('#artist').value=''; $('#setSel').value=''; $('#raritySel').value=''; results=[]; renderResults(); status(''); $('#moreBtn').hidden=true; };
+  $('#resetSearch').onclick=()=>{ $('#q').value=''; $('#artist').value=''; $('#setSel').value=''; $('#raritySel').value=''; results=[]; resSetF=''; renderResults(); status(''); $('#moreBtn').hidden=true; };
   $('#langSel').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   $('#langSel').onchange=async e=>{ S.lang=e.target.value; save(); $('#setSel').value=''; await loadSets(); loadRarities(); if($('#q').value.trim()) search(); };
-  $('#results').onclick=e=>{ const b=e.target.closest('.res'); if(b) placeAtSelection(results[+b.dataset.k]); };
+  $('#results').onclick=async e=>{ const b=e.target.closest('.res'); if(!b) return; const c=results[+b.dataset.k]; if(!c.img && !(await resolveImg(c))){ toast('Kein Kartenbild verfügbar'); return; } placeAtSelection(c); };
+  $('#resSet').onchange=e=>{ resSetF=e.target.value; renderResults(); };
+  $('#resRar').onchange=e=>{ $('#raritySel').value=e.target.value; $('#raritySel').dispatchEvent(new Event('change')); };
   $('#results').ondragstart=e=>{ const b=e.target.closest('.res'); if(!b) return; e.dataTransfer.setData('text/plain','card:'+b.dataset.k); e.dataTransfer.effectAllowed='copy'; };
   $('#customUrlBtn').onclick=()=>{ const v=$('#customUrl').value.trim(); if(!/^https?:\/\//.test(v)){ toast('Bitte eine Bild-URL mit https:// einfügen'); return; } placeAtSelection({id:'custom-'+uid(), name:'Eigene Karte', img:v, custom:true}); $('#customUrl').value=''; };
   $('#customFileBtn').onclick=()=>$('#customFile').click();
@@ -3150,18 +3189,32 @@ function openPfAdd(pre){
   const lang=S.lang||'de';
   openSheet(`<h3>Karte hinzufügen</h3>
     <div class="row"><input type="text" id="pfAq" placeholder="Kartenname" autocomplete="off" style="flex:1;min-width:0"><select id="pfAl" aria-label="Sprache" style="flex:0 0 auto">${Object.keys(LANGS).map(l=>`<option value="${l}"${l===lang?' selected':''}>${LANGS[l]}</option>`).join('')}</select></div>
+    <div class="rfbar" id="pfAf" hidden><select id="pfAset" aria-label="Set"></select><select id="pfArar" aria-label="Seltenheit"></select></div>
     <div class="status" id="pfAs"></div><div class="pf-res" id="pfAr"></div>`, null);
-  const q=$('#pfAq'), ls=$('#pfAl'); let t=null, seq=0, found=[];
-  const run=async()=>{ const v=q.value.trim(), my=++seq; if(v.length<2){ $('#pfAr').innerHTML=''; $('#pfAs').textContent=''; return; }
+  const q=$('#pfAq'), ls=$('#pfAl'); let t=null, seq=0, found=[], setF='', rar='';
+  const thumb=c=>c.img?`<div class="ph"><img src="${esc(c.img)}/low.webp" alt="" loading="lazy"></div>`:`<div class="ph noimg"><span>${esc(c.localId)}</span></div>`;
+  const loadRar=async()=>{ const lang=ls.value; let exact=''; try{ const list=await apiL(lang,'/rarities'); exact=list.filter(Boolean).filter(r=>!['none','keine','aucune','nessuna','ninguno'].includes(r.toLowerCase())).map(r=>`<option value="eq:${esc(r)}">${esc(r)}</option>`).join(''); }catch(e){}
+    if(ls.value!==lang) return; $('#pfArar').innerHTML=rarityOptions(lang,exact); $('#pfArar').value=rar; if($('#pfArar').value!==rar){ rar=''; $('#pfArar').value=''; } };
+  const paint=()=>{ const vis=setF?found.filter(c=>c.id.startsWith(setF+'-')):found;
+    $('#pfAf').hidden=!found.length && !rar;
+    $('#pfAset').innerHTML=setOptions(found,ls.value,setF); $('#pfAset').value=setF;
+    $('#pfAs').textContent=found.length?`${vis.length} Treffer`:'Keine Treffer';
+    $('#pfAr').innerHTML=vis.map(c=>`<button data-i="${found.indexOf(c)}">${thumb(c)}<span><b>${esc(c.name)}</b></span><span>${esc(c.setName)} · ${esc(c.localId)}</span></button>`).join(''); };
+  const run=async()=>{ const v=q.value.trim(), my=++seq, lang=ls.value; if(v.length<2){ found=[]; $('#pfAr').innerHTML=''; $('#pfAs').textContent=''; $('#pfAf').hidden=true; return; }
     $('#pfAs').textContent='Suche läuft …';
-    try{ const p=new URLSearchParams(); p.set('name',v); p.set('pagination:page',1); p.set('pagination:itemsPerPage',60);
-      const res=await apiL(ls.value,'/cards?'+p.toString().replace(/%3A/g,':')); if(my!==seq) return;
-      found=(res||[]).filter(c=>c.image);
-      $('#pfAs').textContent=found.length?`${found.length} Treffer`:'Keine Treffer';
-      $('#pfAr').innerHTML=found.map((c,i)=>`<button data-i="${i}"><div class="ph"><img src="${esc(c.image)}/low.webp" alt="" loading="lazy"></div><span><b>${esc(c.name)}</b></span><span>${esc(setNameOf(c.id))} · ${esc(c.localId)}</span></button>`).join('');
+    try{ const params={name:apiTerm(v)}; if(rar) params.rarity=rar;
+      const [res]=await Promise.all([fetchAllCards(lang,params), setsFor(lang).catch(()=>null)]); if(my!==seq) return;
+      const match=nameMatcher(v), nm=id=>{ const sid=id.slice(0,id.lastIndexOf('-')); return (setsCache[lang]||[]).find(x=>x.id===sid)?.name||sid; };
+      found=(res||[]).filter(c=>match(c.name)).map(c=>({id:c.id,name:c.name,localId:c.localId,img:c.image,setName:nm(c.id)}));
+      if(!found.some(c=>c.id.startsWith(setF+'-'))) setF='';
+      paint();
+      resolveImgs(found,c=>{ if(my!==seq) return; const b=$(`#pfAr [data-i="${found.indexOf(c)}"] .ph`); if(b) b.outerHTML=thumb(c); });
     }catch(e){ if(my===seq) $('#pfAs').textContent='Keine Verbindung'; } };
-  q.oninput=()=>{ clearTimeout(t); t=setTimeout(run,350); }; ls.onchange=run;
-  $('#pfAr').onclick=e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const c=found[+b.dataset.i]; pfAddDetail({id:c.id,lang:ls.value,name:c.name,localId:c.localId,img:c.image},target.id); };
+  q.oninput=()=>{ clearTimeout(t); t=setTimeout(run,350); }; ls.onchange=()=>{ loadRar(); run(); };
+  $('#pfAset').onchange=e=>{ setF=e.target.value; paint(); };
+  $('#pfArar').onchange=e=>{ rar=e.target.value; run(); };
+  loadRar();
+  $('#pfAr').onclick=async e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const c=found[+b.dataset.i]; if(!c.img && !(await resolveImg(c))){ toast('Kein Kartenbild verfügbar'); return; } pfAddDetail({id:c.id,lang:ls.value,name:c.name,localId:c.localId,img:c.img},target.id); };
   setTimeout(()=>q.focus(),60);
 }
 async function pfAddDetail(c,pfId){
